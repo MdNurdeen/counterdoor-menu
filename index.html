@@ -65,7 +65,7 @@
     </div>
     <div class="order-again-actions">
       <button type="button" class="btn btn-primary" id="orderAgainCheckoutButton">Reorder &amp; checkout</button>
-      <button type="button" class="btn btn-secondary" id="orderAgainButton">Add to cart</button>
+      <button type="button" class="text-button" id="orderAgainButton">Add to cart</button>
       <button type="button" class="text-button" id="notYouButton">Not you?</button>
     </div>
   </section>
@@ -86,15 +86,21 @@
   <nav class="category-nav" id="categoryNav" aria-label="Jump to a menu section"></nav>
 
   <!-- Menu sections render here -->
-  <div id="menuSections"></div>
+  <div id="menuSections" aria-busy="true">
+    <div class="menu-skeleton" aria-hidden="true">
+      <div class="skeleton-row"><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div><div class="skeleton-photo"></div></div>
+      <div class="skeleton-row"><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div><div class="skeleton-photo"></div></div>
+      <div class="skeleton-row"><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div><div class="skeleton-photo"></div></div>
+    </div>
+  </div>
   <div class="empty-state empty-panel" id="searchEmpty" hidden>
     <p><strong>No items match your search.</strong></p>
-    <p class="muted">Try a dish name like &ldquo;biryani&rdquo;, or browse the full menu.</p>
+    <p class="muted">Try a popular dish, or browse the full menu.</p>
     <div class="search-suggestions">
-      <button type="button" class="chip-btn" data-suggest="biryani">Biryani</button>
-      <button type="button" class="chip-btn" data-suggest="vegan">Vegan</button>
-      <button type="button" class="chip-btn" data-suggest="naan">Naan</button>
-      <button type="button" class="chip-btn" data-suggest="lassi">Lassi</button>
+      <button type="button" class="chip-btn" data-suggest="Butter Chicken">Butter Chicken</button>
+      <button type="button" class="chip-btn" data-suggest="Chicken Biryani">Chicken Biryani</button>
+      <button type="button" class="chip-btn" data-suggest="Garlic Naan">Garlic Naan</button>
+      <button type="button" class="chip-btn" data-suggest="Mango Lassi">Mango Lassi</button>
     </div>
     <button type="button" class="btn btn-secondary" id="clearSearchButton">Show full menu</button>
   </div>
@@ -110,10 +116,10 @@
     </ul>
     <div class="info-actions">
       <a class="btn btn-secondary" id="callRestaurantLink" href="tel:+19025550142"><span id="callRestaurantText">Call the restaurant</span></a>
-      <a class="btn btn-secondary" id="directionsLink" href="#" target="_blank" rel="noopener noreferrer">Get directions</a>
+      <a class="text-button" id="directionsLink" href="#" target="_blank" rel="noopener noreferrer">Get directions</a>
     </div>
     <p class="powered">Ordering powered by CounterDoor &middot; Demo build: sample menu, test code, and test payments &mdash; no real orders yet.</p>
-    <p class="app-version">App version 1.14.0</p>
+    <p class="app-version">App version 1.15.0</p>
   </section>
 </main>
 
@@ -196,34 +202,35 @@
   <div class="checkout-grid">
     <div class="checkout-main">
       <fieldset class="panel">
-        <legend>Delivery or pickup?</legend>
+        <legend><span class="step-num" aria-hidden="true"></span>Delivery or pickup?</legend>
         <div class="choice-row">
           <label class="choice"><input type="radio" name="fulfilment" value="delivery" checked> Delivery</label>
           <label class="choice"><input type="radio" name="fulfilment" value="pickup"> Pickup</label>
         </div>
         <div class="field">
-          <span id="whenLabel">When</span>
-          <div class="fulfilment-toggle when-toggle" role="group" aria-labelledby="whenLabel">
+          <div class="fulfilment-toggle when-toggle" role="group" aria-label="When do you want your order?">
             <button type="button" aria-pressed="true" data-when="asap" class="toggle-btn is-active">As soon as possible</button>
             <button type="button" aria-pressed="false" data-when="scheduled" class="toggle-btn">Schedule for later</button>
           </div>
-          <p class="field-note">Scheduled orders are paid now.</p>
         </div>
-        <label class="field" id="scheduleField" hidden>
-          <span>Date and time (up to 3 days ahead)</span>
-          <input type="datetime-local" id="scheduleInput">
+        <label class="field float-field" id="scheduleField" hidden>
+          <input type="datetime-local" id="scheduleInput" aria-label="Scheduled date and time, up to 3 days ahead">
+          <span class="float-label" aria-hidden="true">Scheduled date and time</span>
+          <span class="field-hint">Up to 3 days ahead &middot; paid now</span>
+          <span class="field-error" id="scheduleError" role="alert" hidden></span>
         </label>
       </fieldset>
 
       <fieldset class="panel" id="deliveryPanel">
-        <legend>Where should we deliver?</legend>
-        <div class="field address-field">
-          <span id="addressLabel">Street address</span>
+        <legend><span class="step-num" aria-hidden="true"></span>Where should we deliver?</legend>
+        <div class="field float-field address-field">
           <div class="address-wrap">
-            <input type="text" id="addressInput" maxlength="160" autocomplete="off" placeholder="Start typing your address"
-              role="combobox" aria-expanded="false" aria-controls="addressSuggestions" aria-autocomplete="list" aria-labelledby="addressLabel">
+            <input type="text" id="addressInput" maxlength="160" autocomplete="street-address" placeholder="Street address &mdash; start typing"
+              role="combobox" aria-expanded="false" aria-controls="addressSuggestions" aria-autocomplete="list" aria-label="Street address">
+            <span class="float-label" aria-hidden="true">Street address</span>
             <ul class="address-suggestions" id="addressSuggestions" role="listbox" hidden></ul>
           </div>
+          <p class="field-error" id="addressError" role="alert" hidden></p>
           <div class="address-tools">
             <button type="button" class="text-button" id="useLocationButton">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>
@@ -234,34 +241,32 @@
           <p class="address-attribution">Address suggestions &copy; OpenStreetMap contributors</p>
         </div>
         <div class="field-row">
-          <label class="field"><span>Unit / buzzer</span><input type="text" id="unitInput" maxlength="40" autocomplete="off"></label>
-          <label class="field"><span>Postal code</span><input type="text" id="postalInput" maxlength="7" autocomplete="postal-code" autocapitalize="characters" placeholder="B3K 1A1"></label>
+          <label class="field float-field"><input type="text" id="unitInput" maxlength="40" autocomplete="off" placeholder="Unit / buzzer (optional)" aria-label="Unit or buzzer, optional"><span class="float-label" aria-hidden="true">Unit / buzzer</span></label>
+          <label class="field float-field"><input type="text" id="postalInput" maxlength="7" autocomplete="postal-code" autocapitalize="characters" placeholder="Postal code &mdash; B3K 1A1" aria-label="Postal code"><span class="float-label" aria-hidden="true">Postal code</span><span class="field-error" id="postalError" role="alert" hidden></span></label>
         </div>
-        <label class="field"><span>Delivery notes</span><input type="text" id="notesInput" maxlength="200" placeholder="Leave at front door"></label>
-        <p class="field-error" id="addressError" role="alert" hidden></p>
+        <label class="field float-field"><input type="text" id="notesInput" maxlength="200" placeholder="Delivery notes (optional)" aria-label="Delivery notes, optional"><span class="float-label" aria-hidden="true">Delivery notes</span></label>
         <p class="field-note" id="areaNote">We check your postal code is in the delivery area before you pay.</p>
       </fieldset>
 
       <fieldset class="panel">
-        <legend>Your name and phone</legend>
+        <legend><span class="step-num" aria-hidden="true"></span>Your name and phone</legend>
         <p class="saved-note" id="savedDetailsNote" hidden>Saved from your last order on this device. Check it is still right.</p>
-        <label class="field"><span>Name</span><input type="text" id="nameInput" maxlength="80" autocomplete="name"></label>
-        <label class="field"><span>Mobile number</span><input type="tel" id="phoneInput" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="(902) 555-0100"></label>
+        <label class="field float-field"><input type="text" id="nameInput" maxlength="80" autocomplete="name" placeholder="Your name" aria-label="Your name"><span class="float-label" aria-hidden="true">Name</span><span class="field-error" id="nameError" role="alert" hidden></span></label>
+        <label class="field float-field"><input type="tel" id="phoneInput" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="Mobile &mdash; (902) 555-0100" aria-label="Mobile number"><span class="float-label" aria-hidden="true">Mobile number</span><span class="field-error" id="phoneError" role="alert" hidden></span></label>
         <div class="verify-row">
           <button type="button" class="btn btn-secondary" id="sendCodeButton">Send text code</button>
-          <span class="muted small" id="codeStatus" role="status"></span>
         </div>
         <div class="verify-row" id="codeRow" hidden>
-          <label class="field code-field"><span>6-digit code</span><input type="text" id="codeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></label>
+          <label class="field float-field code-field"><input type="text" id="codeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="6-digit code" aria-label="6-digit code from the text message"><span class="float-label" aria-hidden="true">6-digit code</span></label>
           <button type="button" class="btn btn-secondary" id="verifyCodeButton">Verify</button>
         </div>
-        <p class="field-error" id="detailsError" role="alert" hidden></p>
-        <p class="field-note">Tap &ldquo;Send text code&rdquo; and we will text a 6-digit code to this number. Type it in and it verifies by itself. No password, no account to create.</p>
+        <p class="muted small code-status" id="codeStatus" role="status"></p>
+        <p class="field-note">We text a 6-digit code to this number &mdash; type it in and it verifies by itself. No password, no account.</p>
         <p class="test-note" id="testCodeNote">Temporary test code: <strong>123456</strong> &mdash; real text codes coming with SMS setup.</p>
       </fieldset>
 
       <fieldset class="panel" id="tipPanel">
-        <legend>Tip for your driver</legend>
+        <legend><span class="step-num" aria-hidden="true"></span>Tip for your driver</legend>
         <div class="tip-row" id="tipButtons">
           <button type="button" class="tip-btn" data-tip="0" aria-pressed="false">No tip</button>
           <button type="button" class="tip-btn" data-tip="10" aria-pressed="false">10%</button>
@@ -286,7 +291,7 @@
     </aside>
 
     <fieldset class="panel payment-panel">
-      <legend>Payment</legend>
+      <legend><span class="step-num" aria-hidden="true"></span>Payment</legend>
       <!-- Stripe seam: wallet buttons + card fields are hosted by Stripe
            Elements in production. Card numbers never touch our code/servers.
            Test build: fields validate format only, nothing is stored or sent. -->
@@ -302,19 +307,15 @@
       </div>
       <div class="pay-divider" aria-hidden="true"><span>or pay by card</span></div>
       <div id="cardElementPlaceholder">
-        <label class="field"><span>Card number</span>
-          <input type="text" id="cardNumberInput" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" maxlength="23"></label>
+        <label class="field float-field"><input type="text" id="cardNumberInput" inputmode="numeric" autocomplete="off" placeholder="Card number" maxlength="23" aria-label="Card number"><span class="float-label" aria-hidden="true">Card number</span><span class="field-error" id="cardNumberError" role="alert" hidden></span></label>
         <div class="field-row card-row">
-          <label class="field"><span>Expiry</span>
-            <input type="text" id="cardExpiryInput" inputmode="numeric" autocomplete="off" placeholder="MM / YY" maxlength="7"></label>
-          <label class="field"><span>CVC</span>
-            <input type="text" id="cardCvcInput" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4"></label>
+          <label class="field float-field"><input type="text" id="cardExpiryInput" inputmode="numeric" autocomplete="off" placeholder="Expiry MM/YY" maxlength="7" aria-label="Card expiry date, month and year"><span class="float-label" aria-hidden="true">Expiry</span><span class="field-error" id="cardExpiryError" role="alert" hidden></span></label>
+          <label class="field float-field"><input type="text" id="cardCvcInput" inputmode="numeric" autocomplete="off" placeholder="CVC" maxlength="4" aria-label="CVC, the 3 digits on the back of your card"><span class="float-label" aria-hidden="true">CVC</span><span class="field-error" id="cardCvcError" role="alert" hidden></span></label>
         </div>
-        <p class="field-hint">CVC is the 3 digits on the back of your card.</p>
-        <p class="field-note">Card fields are hosted securely by Stripe in the live version. Card details never touch our servers. Test mode: use 4242 4242 4242 4242, any future date, any CVC — nothing is stored or charged.</p>
-        <p class="field-error" id="cardError" role="alert" hidden></p>
+        <p class="field-hint">CVC is the 3 digits on the back of your card (4 on Amex).</p>
+        <p class="field-note">Live version: card fields are hosted by Stripe, so card details never touch our servers. Test mode: 4242 4242 4242 4242, any future date, any CVC &mdash; nothing is stored or charged.</p>
       </div>
-      <p class="field-note" id="paymentNote">Test mode: no payment is taken. Apple Pay, Google Pay, and card connect with Stripe setup.</p>
+      <p class="field-note" id="paymentNote" role="status" hidden></p>
       <div class="place-order-block">
       <button type="button" class="btn btn-primary btn-block" id="placeOrderButton">Verify phone to continue</button>
       <p class="warning-note" id="checkoutMinimumWarning" role="status" hidden></p>
@@ -339,14 +340,14 @@
     <button type="button" class="btn btn-secondary" id="messageDriverButton">Message driver</button>
     <a class="btn btn-secondary" id="callDriverLink" href="#" hidden>Call driver</a>
     <p class="field-note tracking-status" id="trackingStatus" role="status"></p>
-    <button type="button" class="btn btn-secondary" id="printReceiptButton">Print receipt</button>
+    <button type="button" class="text-button" id="printReceiptButton">Print receipt</button>
     <button type="button" class="btn btn-primary" id="backToMenuButton">Back to menu</button>
     <button type="button" class="btn btn-secondary" id="simulateStepButton" hidden>Simulate next step (test)</button>
   </div>
   <div class="panel" id="ratingPanel" hidden>
     <h2>How was it?</h2>
     <div class="stars" id="starRow" role="radiogroup" aria-label="Rate your order"></div>
-    <label class="field"><span>Comment (optional)</span><input type="text" id="ratingComment" maxlength="300"></label>
+    <label class="field float-field"><input type="text" id="ratingComment" maxlength="300" placeholder="Comment (optional)" aria-label="Comment, optional"><span class="float-label" aria-hidden="true">Comment</span></label>
     <button type="button" class="btn btn-primary" id="submitRatingButton">Send rating</button>
     <span class="muted small" id="ratingStatus" role="status"></span>
   </div>

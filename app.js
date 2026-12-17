@@ -37,6 +37,7 @@ const RESTAURANT = {
   phoneDisplay: "(902) 555-0142",
   phoneHref: "tel:+19025550142",
   hoursToday: "11 a.m. – 10 p.m.",
+  opensAt: "11 a.m.",
   closesAt: "10 p.m.",
   deliveryArea: "Halifax peninsula and nearby",
 };
@@ -143,12 +144,37 @@ function observeSections() {
 }
 function announce(message) { const el = $("liveStatus"); if (el) el.textContent = message; }
 let toastTimer = null;
-function showToast(message) {
+function showToast(message, withAction) {
   const toast = $("addedToast"); if (!toast) return;
   $("addedToastText").textContent = message;
+  $("addedToastView").hidden = !withAction;
   toast.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+}
+/* Floating labels: placeholder explains the empty field; the mini
+   label appears on the border once it has a value. Sync covers
+   typing, autofill, restored details, and programmatic fills. */
+function syncFloatLabels(root) {
+  (root || document).querySelectorAll(".float-field").forEach((field) => {
+    const input = field.querySelector("input");
+    if (input) field.classList.toggle("has-value", !!input.value);
+  });
+}
+document.addEventListener("input", (e) => {
+  const field = e.target.closest && e.target.closest(".float-field");
+  if (field) field.classList.toggle("has-value", !!e.target.value);
+});
+document.addEventListener("focusout", () => syncFloatLabels());
+/* Checkout step numbers follow the visible panels (pickup hides
+   delivery + tip, so numbers never skip). Summary is not a step. */
+function renumberSteps() {
+  const panels = [...document.querySelectorAll(".checkout-main > fieldset, .payment-panel")]
+    .filter((el) => !el.hidden);
+  panels.forEach((el, i) => {
+    const num = el.querySelector(".step-num");
+    if (num) num.textContent = i + 1;
+  });
 }
 function highlight(text) {
   const q = state.search.trim();
@@ -180,12 +206,11 @@ function renderAddControls() {
   });
 }
 function itemCard(item, eager) {
-  const badge = item.soldOut
-    ? `<span class="badge badge-soldout">Sold out</span>`
+  const badge = item.soldOut ? ""
     : item.badge ? `<span class="badge${item.badge === "Deal" ? " badge-deal" : ""}">${esc(item.badge)}</span>` : "";
   const tagHtml = (item.tags || []).map((t) =>
     `<span class="tag${t === "Vegan" || t === "Vegetarian" ? " tag-veg" : ""}">${esc(t)}</span>`).join("");
-  return `<article class="menu-item${item.soldOut ? " sold-out" : ""}" data-item="${esc(item.id)}">
+  return `<article class="menu-item${item.soldOut ? " sold-out" : ""}" data-item="${esc(item.id)}" tabindex="0" aria-label="${esc(item.name)}, ${money(item.priceCents)}${item.soldOut ? ", sold out" : ""}. Activate for options.">
     <div class="item-body">
       <h3 class="item-name">${highlight(item.name)} ${badge}</h3>
       <p class="item-desc">${highlight(item.desc)}</p>
@@ -215,6 +240,7 @@ function renderMenu() {
   const status = $("searchStatus");
   status.hidden = !q;
   if (q) status.textContent = visible === 1 ? "1 item found" : `${visible} items found`;
+  $("menuSections").removeAttribute("aria-busy");
   observeSections();
 }
 
@@ -274,12 +300,20 @@ function addLine(item, qty, detail, unitCents) {
   announce(`${item.name} added to cart.`);
   renderCart();
   if (state.view === "menu" && $("itemBackdrop").hidden && !$("cartDrawer").classList.contains("is-open"))
-    showToast(`${item.name} added to your order.`);
+    showToast(`${item.name} added to your order.`, true);
 }
 function renderCart() {
   const t = cartTotals();
-  $("cartCount").hidden = t.count === 0;
-  $("cartCount").textContent = t.count;
+  const countEl = $("cartCount");
+  const prevCount = Number(countEl.dataset.count || 0);
+  countEl.hidden = t.count === 0;
+  countEl.textContent = t.count;
+  countEl.dataset.count = t.count;
+  if (t.count > prevCount && prevCount > 0) {
+    countEl.classList.remove("is-bumping");
+    void countEl.offsetWidth; // restart the quiet bump
+    countEl.classList.add("is-bumping");
+  }
   $("cartBar").hidden = t.count === 0 || state.view !== "menu";
   document.body.classList.toggle("has-cart-bar", t.count > 0 && state.view === "menu");
   $("cartBarLabel").textContent = `View cart · ${t.count} item${t.count === 1 ? "" : "s"}`;
@@ -390,7 +424,7 @@ function quickAdd(item) {
   const sel = quickAddSelection(item);
   if (!sel) { openItem(item); return false; }
   addLine(item, 1, sel.detail, sel.unitCents);
-  if (sel.detail) showToast(`${item.name} (${sel.detail}) added. Tap the dish to change it.`);
+  if (sel.detail) showToast(`${item.name} (${sel.detail}) added. Tap the dish to change it.`, true);
   return true;
 }
 function closeItemModal() {
@@ -399,8 +433,8 @@ function closeItemModal() {
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
 function openItem(item) {
-  if (item.soldOut) { showToast(`${item.name} is sold out today.`); announce(`${item.name} is sold out today.`); return; }
-  if (!RESTAURANT.open) { showToast("We are closed right now. You can still browse the menu."); return; }
+  if (item.soldOut) { showToast(`${item.name} is sold out today — the rest of the menu is available.`); announce(`${item.name} is sold out today.`); return; }
+  if (!RESTAURANT.open) { showToast(`Closed right now — opens ${RESTAURANT.opensAt}. You can browse the menu meanwhile.`); return; }
   if (!item.options || item.options.length === 0) { addLine(item, 1, "", item.priceCents); return; }
   modalItem = item; modalQty = 1;
   modalReturnToDrawer = $("cartDrawer").classList.contains("is-open");
@@ -421,8 +455,7 @@ function openItem(item) {
           <span class="muted">${c.priceCents ? "+" + money(c.priceCents) : ""}</span>
         </label>`).join("")}
     </fieldset>`).join("") +
-    `<label class="field"><span>Note for the kitchen (optional)</span>
-       <input type="text" id="itemNote" maxlength="120" placeholder="No cilantro, please"></label>`;
+    `<label class="field float-field"><input type="text" id="itemNote" maxlength="120" placeholder="Note for the kitchen (optional)" aria-label="Note for the kitchen, optional"><span class="float-label" aria-hidden="true">Kitchen note</span></label>`;
   updateModalButton();
   lastFocus = document.activeElement;
   $("itemBackdrop").hidden = false;
@@ -439,7 +472,8 @@ function modalSelection() {
 }
 function updateModalButton() {
   const sel = modalSelection();
-  $("addToCartButton").textContent = `Add to cart — ${money(sel.unitCents * modalQty)}`;
+  $("addToCartButton").textContent = `Add · ${money(sel.unitCents * modalQty)}`;
+  $("addToCartButton").setAttribute("aria-label", `Add to cart, ${money(sel.unitCents * modalQty)}`);
 }
 function flashAdded(itemId) {
   const btn = document.querySelector(`[data-add="${itemId}"]`);
@@ -488,21 +522,41 @@ function setFulfilment(value) {
   document.querySelectorAll('input[name="fulfilment"]').forEach((r) => { r.checked = r.value === value; });
   $("deliveryPanel").hidden = value !== "delivery";
   $("tipPanel").hidden = value !== "delivery";
+  renumberSteps();
   renderCart();
 }
 
 /* ---------- phone verification (SMS seam) ---------- */
-let codeCooldownUntil = 0, codeAttempts = 0, codeLockUntil = 0;
+let codeCooldownUntil = 0, codeAttempts = 0, codeLockUntil = 0, codeLockTimer = null;
+function showLockoutCountdown() {
+  clearInterval(codeLockTimer);
+  const tick = () => {
+    const left = Math.ceil((codeLockUntil - Date.now()) / 1000);
+    if (left <= 0) {
+      clearInterval(codeLockTimer);
+      $("codeStatus").classList.remove("is-error");
+      $("codeStatus").textContent = "You can send a new code now.";
+      return;
+    }
+    $("codeStatus").classList.add("is-error");
+    $("codeStatus").textContent = `Too many wrong tries. Wait ${left} second${left === 1 ? "" : "s"}, then send a new code.`;
+  };
+  tick();
+  codeLockTimer = setInterval(tick, 1000);
+}
 const phoneDigits = () => $("phoneInput").value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
 function setVerifiedUI() {
   $("codeStatus").classList.remove("is-error");
+  $("codeStatus").classList.add("is-success");
   $("codeStatus").textContent = "Phone verified.";
+  setFieldError($("phoneInput"), $("phoneError"), "");
   $("sendCodeButton").textContent = "Verified";
   $("sendCodeButton").disabled = true;
   $("verifyCodeButton").textContent = "Verified";
   $("verifyCodeButton").disabled = true;
   $("codeInput").readOnly = true;
   delete $("placeOrderNote").dataset.error;
+  $("placeOrderNote").classList.remove("status-error", "status-warning");
 }
 function clearVerifiedUI() {
   state.phoneVerified = false; state.verifiedPhoneDigits = "";
@@ -514,13 +568,14 @@ function clearVerifiedUI() {
   $("codeInput").value = "";
   $("codeRow").hidden = true;
   $("codeStatus").textContent = "";
+  $("codeStatus").classList.remove("is-error", "is-success");
+  syncFloatLabels();
   updatePlaceOrderButton();
 }
 function sendCode() {
   if (state.phoneVerified) return;
   if (Date.now() < codeLockUntil) {
-    $("codeStatus").textContent = "Too many wrong tries. Wait a minute, then send a new code.";
-    $("codeStatus").classList.add("is-error");
+    showLockoutCountdown();
     return;
   }
   if (Date.now() < codeCooldownUntil) {
@@ -529,11 +584,11 @@ function sendCode() {
     return;
   }
   if (phoneDigits().length < 10) {
-    $("codeStatus").textContent = "Enter a valid mobile number first.";
-    $("codeStatus").classList.add("is-error");
+    setFieldError($("phoneInput"), $("phoneError"), "Enter a valid mobile number first.");
     $("phoneInput").focus();
     return;
   }
+  setFieldError($("phoneInput"), $("phoneError"), "");
   $("codeStatus").classList.remove("is-error");
   /* TODO: call SMS provider via a server function and remove TEST_CODE.
      Real version: code check + attempt limits MUST be server-side
@@ -541,7 +596,8 @@ function sendCode() {
   if (Date.now() >= codeLockUntil) codeAttempts = 0;
   $("codeRow").hidden = false;
   $("codeInput").value = "";
-  $("codeStatus").textContent = `Temporary test code: ${TEST_CODE} — type it in and it verifies by itself. Real text codes coming with SMS setup.`;
+  $("codeStatus").classList.remove("is-success");
+  $("codeStatus").textContent = "Code sent — type it in and it verifies by itself.";
   codeCooldownUntil = Date.now() + 30000;
   $("sendCodeButton").textContent = "Send code again";
   $("codeInput").focus();
@@ -568,11 +624,11 @@ function verifyCode() {
     codeAttempts += 1;
     $("codeStatus").classList.add("is-error");
     if (codeAttempts >= 5) {
-      $("codeStatus").textContent = "Too many wrong tries. Wait a minute, then send a new code.";
       codeLockUntil = Date.now() + 60000;
       codeCooldownUntil = Math.max(codeCooldownUntil, codeLockUntil);
+      showLockoutCountdown();
     } else {
-      $("codeStatus").textContent = `That code is not right. Temporary test code: ${TEST_CODE}.`;
+      $("codeStatus").textContent = "That code is not right — check it and try again.";
     }
     $("codeInput").select();
     return;
@@ -590,6 +646,13 @@ function verifyCode() {
   announce("Phone verified.");
   focusAfterVerify();
 }
+function setPlaceNote(message, kind) {
+  const note = $("placeOrderNote");
+  note.textContent = message;
+  note.classList.toggle("status-error", kind === "error");
+  note.classList.toggle("status-warning", kind === "warning");
+  if (kind === "error") note.dataset.error = "1"; else delete note.dataset.error;
+}
 function updatePlaceOrderButton() {
   const btn = $("placeOrderButton");
   if (!btn) return;
@@ -604,9 +667,9 @@ function updatePlaceOrderButton() {
   const sticky = $("stickyPlaceButton");
   if (sticky) { sticky.textContent = btn.textContent; sticky.classList.toggle("is-blocked", btn.classList.contains("is-blocked")); }
   if (!$("placeOrderNote").dataset.error)
-    $("placeOrderNote").textContent = state.phoneVerified
+    setPlaceNote(state.phoneVerified
       ? "Test mode: placing this order takes no payment and sends nothing to the restaurant."
-      : "Use the temporary test code above to unlock the test order flow.";
+      : "Use the temporary test code above to unlock the test order flow.");
 }
 
 /* ---------- tracking ---------- */
@@ -624,7 +687,11 @@ function renderTracking(currentStep) {
   const steps = trackingSteps();
   $("trackingTimeline").innerHTML = steps.map((label, i) =>
     `<li class="${i < currentStep ? "done" : i === currentStep ? "current" : ""}">${label}</li>`).join("");
+  announce(steps[currentStep] || "");
   $("ratingPanel").hidden = currentStep < steps.length - 1;
+  const back = $("backToMenuButton");
+  back.classList.toggle("btn-primary", $("ratingPanel").hidden);
+  back.classList.toggle("btn-secondary", !$("ratingPanel").hidden);
   $("messageDriverButton").hidden = state.fulfilment === "pickup";
 }
 function renderStars(selected) {
@@ -802,11 +869,13 @@ function setWhen(value) {
     input.min = fmt(now); input.max = fmt(max);
     /* Prefill a sensible slot (45 min out, rounded up to :00/:15/:30/:45)
        so most people never open the picker at all. */
+    syncFloatLabels();
     if (!input.value || new Date(input.value) < now) {
       const slot = new Date(Date.now() + 45 * 60000);
       slot.setMinutes(Math.ceil(slot.getMinutes() / 15) * 15, 0, 0);
       input.value = fmt(slot);
     }
+    syncFloatLabels();
   }
 }
 document.querySelectorAll("[data-when]").forEach((b) =>
@@ -823,6 +892,7 @@ $("codeInput").addEventListener("input", (e) => {
   else if (e.target.value.length < 6 && $("codeStatus").classList.contains("is-error")) {
     $("codeStatus").classList.remove("is-error");
     $("codeStatus").textContent = "Type the 6-digit code — it verifies by itself.";
+    $("codeStatus").classList.remove("is-success");
   }
 });
 $("phoneInput").addEventListener("input", () => {
@@ -853,32 +923,35 @@ function validateCheckout() {
   const check = (input, errorEl, message) => {
     if (!setFieldError(input, errorEl, message)) { ok = false; if (!firstBad) firstBad = input; }
   };
-  check($("nameInput"), $("detailsError"), $("nameInput").value.trim() ? "" : "Add your name so the restaurant knows whose order it is.");
+  check($("nameInput"), $("nameError"), $("nameInput").value.trim() ? "" : "Add your name so the restaurant knows whose order it is.");
   if (state.fulfilment === "delivery") {
     check($("addressInput"), $("addressError"), $("addressInput").value.trim() ? "" : "Add your delivery address, or switch to pickup.");
     $("postalInput").value = $("postalInput").value.trim().toUpperCase();
     const postal = $("postalInput").value;
     if (!postal)
-      check($("postalInput"), $("addressError"), "Add your postal code so we can check the delivery area.");
+      check($("postalInput"), $("postalError"), "Add your postal code so we can check the delivery area.");
     else if (!/^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/.test(postal))
-      check($("postalInput"), $("addressError"), "That postal code does not look right. Example: B3K 1A1.");
+      check($("postalInput"), $("postalError"), "That postal code does not look right. Example: B3K 1A1.");
     else if (!postal.startsWith("B"))
-      check($("postalInput"), $("addressError"), "That postal code is outside our delivery area. Choose pickup, or call us and we will see what we can do.");
-    else if (state.deliveryDistanceKm != null && state.deliveryDistanceKm > RESTAURANT.deliveryMaxKm)
-      check($("addressInput"), $("addressError"), `That address is about ${state.deliveryDistanceKm.toFixed(1)} km away, outside our delivery area. Choose pickup, or call us and we will see what we can do.`);
-    else $("postalInput").removeAttribute("aria-invalid");
+      check($("postalInput"), $("postalError"), "That postal code is outside our delivery area. Choose pickup, or call us and we will see what we can do.");
+    else {
+      check($("postalInput"), $("postalError"), "");
+      if (state.deliveryDistanceKm != null && state.deliveryDistanceKm > RESTAURANT.deliveryMaxKm)
+        check($("addressInput"), $("addressError"), `That address is about ${state.deliveryDistanceKm.toFixed(1)} km away, outside our delivery area. Choose pickup, or call us and we will see what we can do.`);
+    }
   }
   if (state.when === "scheduled") {
     const v = $("scheduleInput").value;
     const when = v ? new Date(v) : null;
     if (!when || when < new Date() || when > new Date(Date.now() + RESTAURANT.scheduleMaxDays * 864e5))
-      check($("scheduleInput"), $("detailsError"), `Pick a time within the next ${RESTAURANT.scheduleMaxDays} days.`);
+      check($("scheduleInput"), $("scheduleError"), `Pick a time within the next ${RESTAURANT.scheduleMaxDays} days.`);
   }
   if (firstBad) { firstBad.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); setTimeout(() => firstBad.focus({ preventScroll: true }), 350); }
   return ok;
 }
-["nameInput","addressInput","postalInput","scheduleInput"].forEach((id) =>
-  $(id).addEventListener("input", () => $(id).removeAttribute("aria-invalid")));
+[["nameInput","nameError"],["addressInput","addressError"],["postalInput","postalError"],
+ ["scheduleInput","scheduleError"],["phoneInput","phoneError"]].forEach(([id, errId]) =>
+  $(id).addEventListener("input", () => setFieldError($(id), $(errId), "")));
 $("postalInput").addEventListener("input", estimateFromPostal);
 $("addressInput").addEventListener("blur", estimateFromPostal);
 $("phoneInput").addEventListener("blur", () => {
@@ -890,30 +963,29 @@ let placingOrder = false;
 window.__resetPlacing = () => { placingOrder = false; };
 $("placeOrderButton").addEventListener("click", () => {
   if (placingOrder) return;
-  if (cartTotals().count === 0) { $("placeOrderNote").textContent = "Your cart is empty — add something from the menu first."; return; }
+  if (cartTotals().count === 0) { setPlaceNote("Your cart is empty — add something from the menu first.", "warning"); return; }
   if (state.fulfilment === "delivery" && cartTotals().subtotal < RESTAURANT.minimumDeliveryCents) {
-    $("placeOrderNote").textContent = `Delivery minimum is ${money(RESTAURANT.minimumDeliveryCents)} — add ${money(RESTAURANT.minimumDeliveryCents - cartTotals().subtotal)} more, or switch to pickup.`;
+    setPlaceNote(`Delivery minimum is ${money(RESTAURANT.minimumDeliveryCents)} — add ${money(RESTAURANT.minimumDeliveryCents - cartTotals().subtotal)} more, or switch to pickup.`, "warning");
     openDrawer(); return;
   }
   if (!state.phoneVerified) {
     /* One tap does the next step: if the number is ready, send the code
        right here instead of just pointing at the phone field. */
-    $("placeOrderNote").textContent = "One quick step: we sent a code to your phone — type it in and it verifies by itself.";
+    setPlaceNote("One quick step: we sent a code to your phone — type it in and it verifies by itself.");
     $("phoneInput").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     setTimeout(() => { if (phoneDigits().length >= 10) sendCode(); else $("phoneInput").focus({ preventScroll: true }); }, 350);
     return;
   }
   if (!validateCheckout()) {
-    $("placeOrderNote").dataset.error = "1"; $("placeOrderNote").textContent = "Check the highlighted fields above.";
+    setPlaceNote("Check the highlighted fields above.", "error");
     return;
   }
   if (!RESTAURANT.open && state.when !== "scheduled") {
-    $("placeOrderNote").textContent = "We are closed right now. Schedule your order for later, or call us.";
+    setPlaceNote(`Closed right now — opens ${RESTAURANT.opensAt}. Schedule your order for later, or call us.`, "warning");
     return;
   }
-  if (!validateCardIfUsed()) {
-    $("placeOrderNote").dataset.error = "1"; $("placeOrderNote").textContent = "Check the card details, or clear them to use a wallet.";
-    $("cardNumberInput").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  if (!validateCardIfUsed(true)) {
+    setPlaceNote("Check the card details, or clear them to use a wallet.", "error");
     return;
   }
   const t = cartTotals();
@@ -937,7 +1009,7 @@ $("placeOrderButton").addEventListener("click", () => {
   placingOrder = true;
   trackingStep = 1;
   $("trackingMeta").textContent =
-    `Test order #${1000 + Math.floor(Math.random() * 9000)} — no payment taken · ${state.fulfilment === "delivery" ? "Delivery" : "Pickup"}${schedNote} · Total ${money(t.total)}`;
+    `Test order #${1000 + Math.floor(Math.random() * 9000)} — no payment taken · ${state.fulfilment === "delivery" ? "Delivery" : "Pickup"}${schedNote}`;
   $("trackingStatus").textContent = "";
   const recap = $("trackingRecap");
   recap.hidden = false;
@@ -970,10 +1042,11 @@ $("starRow").addEventListener("keydown", (e) => {
   if (btn) btn.focus();
 });
 $("submitRatingButton").addEventListener("click", () => {
-  if (!selectedStars) { $("ratingStatus").textContent = "Tap a star first, then send your rating."; return; }
+  if (!selectedStars) { $("ratingStatus").textContent = "Tap a star first, then send your rating."; $("ratingStatus").className = "muted small status-error"; return; }
   ratingSent = true;
   document.querySelectorAll("[data-star]").forEach((b) => { b.disabled = true; });
-  $("ratingStatus").textContent = "Thanks. Ratings connect with the live order system.";
+  $("ratingStatus").textContent = "Thanks for rating. Ratings connect with the live order system.";
+  $("ratingStatus").className = "muted small status-success";
   $("submitRatingButton").disabled = true;
   $("submitRatingButton").textContent = "Rating sent";
 });
@@ -985,6 +1058,11 @@ $("messageDriverButton").addEventListener("click", () => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { if (!$("itemBackdrop").hidden) closeItemModal(); else closeDrawer(); }
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList &&
+      e.target.classList.contains("menu-item")) {
+    e.preventDefault();
+    openItem(findItem(e.target.dataset.item));
+  }
 });
 
 /* ---------- smart address autocomplete ----------
@@ -1026,6 +1104,7 @@ function pickSuggestion(i) {
     setDeliveryDistance(distanceKm(RESTAURANT.lat, RESTAURANT.lon, coords[1], coords[0]), false);
   else estimateFromPostal();
   closeSuggestions();
+  syncFloatLabels();
   /* Unit is optional: jump to the next field actually needed. */
   const next = !$("nameInput").value.trim() ? $("nameInput")
     : !$("phoneInput").value.trim() ? $("phoneInput") : $("sendCodeButton");
@@ -1049,11 +1128,13 @@ async function fetchSuggestions(q) {
     features = features.slice(0, 5);
     addressCache[q] = features;
     $("addressStatus").textContent = features.length ? "" : "No matches — keep typing or enter it manually.";
+    $("addressStatus").className = "muted small" + (features.length ? "" : " status-warning");
     showSuggestions(features);
   } catch (err) {
     if (err.name === "AbortError") return;
     closeSuggestions();
     $("addressStatus").textContent = "Suggestions unavailable right now — type your address manually.";
+    $("addressStatus").className = "muted small status-warning";
   }
 }
 $("addressInput").addEventListener("input", (e) => {
@@ -1090,6 +1171,7 @@ document.addEventListener("click", (e) => {
 $("useLocationButton").addEventListener("click", () => {
   if (!navigator.geolocation) {
     $("addressStatus").textContent = "Location is not available on this device — type your address.";
+    $("addressStatus").className = "muted small status-warning";
     return;
   }
   $("addressStatus").textContent = "Finding your location…";
@@ -1103,11 +1185,14 @@ $("useLocationButton").addEventListener("click", () => {
       if (!f) throw new Error("no result");
       addressResults = [f]; pickSuggestion(0);
       $("addressStatus").textContent = "Location added — check the address is right.";
+      $("addressStatus").className = "muted small status-success";
     } catch (err) {
       $("addressStatus").textContent = "Could not turn your location into an address — type it manually.";
+      $("addressStatus").className = "muted small status-warning";
     }
   }, () => {
     $("addressStatus").textContent = "Location permission was not given — type your address manually.";
+    $("addressStatus").className = "muted small status-warning";
   }, { timeout: 10000, maximumAge: 60000 });
 });
 
@@ -1132,16 +1217,17 @@ $("stickyPlaceButton").addEventListener("click", () => $("placeOrderButton").cli
 if ($("editCartButton")) $("editCartButton").addEventListener("click", openDrawer);
 function walletPay(name) {
   const note = $("paymentNote");
-  if (cartTotals().count === 0) { note.textContent = "Your cart is empty — add something from the menu first."; return; }
+  note.hidden = false;
+  if (cartTotals().count === 0) { note.textContent = "Your cart is empty — add something from the menu first."; note.className = "field-note status-warning"; return; }
   if (!state.phoneVerified) {
-    note.textContent = `One quick step: type the code we sent, then ${name} can complete the order.`;
+    note.textContent = `One quick step: type the code we sent, then ${name} can complete the order.`; note.className = "field-note status-warning";
     $("phoneInput").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     setTimeout(() => { if (phoneDigits().length >= 10) sendCode(); else $("phoneInput").focus({ preventScroll: true }); }, 350);
     return;
   }
   /* Real wallets need Stripe + domain verification. Test build: clear
      inline feedback and the test order path — never a fake charge. */
-  note.textContent = `Test mode — ${name} connects with Stripe setup, no payment taken. Placing your test order.`;
+  note.textContent = `Test mode — ${name} connects with Stripe setup, no payment taken. Placing your test order.`; note.className = "field-note";
   setTimeout(() => $("placeOrderButton").click(), 450);
 }
 $("applePayButton").addEventListener("click", () => walletPay("Apple Pay"));
@@ -1153,40 +1239,132 @@ $("googlePayButton").addEventListener("click", () => walletPay("Google Pay"));
   const wrap = $("walletButtons");
   if (!apple && wrap) wrap.appendChild($("applePayButton")); // Google Pay first elsewhere
 })();
-/* Card format validation only (test). Production: Stripe Elements hosts
-   these fields; numbers never enter our code, storage, or logs. */
-function validateCardIfUsed() {
-  const num = $("cardNumberInput").value.replace(/\D/g, "");
-  const exp = $("cardExpiryInput").value.replace(/\D/g, "");
-  const cvc = $("cardCvcInput").value.replace(/\D/g, "");
-  if (!num && !exp && !cvc) { $("cardError").hidden = true; return true; }
-  let msg = "";
-  const luhn = (s) => { let sum = 0; [...s].reverse().forEach((d, i) => { let n = Number(d); if (i % 2) { n *= 2; if (n > 9) n -= 9; } sum += n; }); return sum % 10 === 0; };
-  if (num.length < 15 || num.length > 19 || !luhn(num)) msg = "That card number does not look right — check it and try again.";
-  else if (exp.length !== 4 || Number(exp.slice(0,2)) < 1 || Number(exp.slice(0,2)) > 12) msg = "Enter expiry as MM / YY.";
-  else if (new Date(2000 + Number(exp.slice(2)), Number(exp.slice(0,2))) <= new Date()) msg = "That card has expired — use a different card.";
-  else if (cvc.length < 3) msg = "Enter the 3-digit CVC.";
-  $("cardError").hidden = !msg;
-  $("cardError").textContent = msg;
+/* Card format validation only (test build). Production: Stripe
+   Elements hosts these fields and does these format checks instantly;
+   numbers never enter our code, storage, or logs. Format checks can
+   catch a mistyped number/date/code length, but only the bank knows
+   if the CVC matches that card or funds exist — that answer comes
+   back at payment time as a plain decline, no charge, fix + retry. */
+function cardBrand(digits) {
+  if (/^4/.test(digits)) return { name: "Visa", lengths: [13, 16, 19], cvc: 3 };
+  if (/^(5[1-5]|2[2-7])/.test(digits)) return { name: "Mastercard", lengths: [16], cvc: 3 };
+  if (/^3[47]/.test(digits)) return { name: "Amex", lengths: [15], cvc: 4 };
+  if (/^(6011|65|64[4-9])/.test(digits)) return { name: "Discover", lengths: [16, 19], cvc: 3 };
+  if (/^35/.test(digits)) return { name: "JCB", lengths: [16, 17, 18, 19], cvc: 3 };
+  if (/^62/.test(digits)) return { name: "UnionPay", lengths: [16, 17, 18, 19], cvc: 3 };
+  if (/^(36|38|30[0-5])/.test(digits)) return { name: "Diners Club", lengths: [14], cvc: 3 };
+  return null;
+}
+const luhnOk = (digits) => {
+  let sum = 0;
+  [...digits].reverse().forEach((d, i) => {
+    let n = Number(d);
+    if (i % 2) { n *= 2; if (n > 9) n -= 9; }
+    sum += n;
+  });
+  return digits.length > 0 && sum % 10 === 0;
+};
+const cardDigits = (id) => $(id).value.replace(/\D/g, "");
+function markCardField(input, errorEl, message) {
+  setFieldError(input, errorEl, message);
+  const valid = !message && !!input.value;
+  input.classList.toggle("is-valid", valid);
+  const field = input.closest(".float-field");
+  if (field) field.classList.toggle("is-valid", valid);
+  return !message;
+}
+/* Each checker returns "" when the field is fine (or still empty and
+   not being forced), else the plain message for under that field. */
+function cardNumberProblem(force) {
+  const digits = cardDigits("cardNumberInput");
+  if (!digits) return force ? "Enter the card number, or clear the card fields to use a wallet." : "";
+  const brand = cardBrand(digits);
+  if (!brand || !brand.lengths.includes(digits.length) || !luhnOk(digits))
+    return "Check the card number.";
+  return "";
+}
+function cardExpiryProblem(force) {
+  const digits = cardDigits("cardExpiryInput");
+  if (!digits) return force ? "Enter the expiry date." : "";
+  if (digits.length !== 4) return "Enter expiry as MM / YY.";
+  const month = Number(digits.slice(0, 2)), year = 2000 + Number(digits.slice(2));
+  if (month < 1 || month > 12) return "Check the expiry month.";
+  if (new Date(year, month) <= new Date()) return "That date has passed.";
+  if (year > new Date().getFullYear() + 20) return "Check the expiry date.";
+  return "";
+}
+function cardCvcProblem(force) {
+  const digits = cardDigits("cardCvcInput");
+  const brand = cardBrand(cardDigits("cardNumberInput"));
+  const want = brand ? brand.cvc : 3;
+  if (!digits) return force ? `Enter the ${want}-digit code.` : "";
+  if (digits.length !== want) return `Check the ${want}-digit code.`;
+  return "";
+}
+const CARD_FIELDS = [
+  ["cardNumberInput", "cardNumberError", cardNumberProblem],
+  ["cardExpiryInput", "cardExpiryError", cardExpiryProblem],
+  ["cardCvcInput", "cardCvcError", cardCvcProblem],
+];
+/* All three empty = wallet path, fine. Any one filled = all three
+   must be right; errors sit under the exact field. With focus=true
+   (Place Order) the first problem field is scrolled to + focused. */
+function validateCardIfUsed(focusFirst) {
+  const anyFilled = CARD_FIELDS.some(([id]) => cardDigits(id));
+  let firstBad = null;
+  CARD_FIELDS.forEach(([id, errId, problem]) => {
+    const msg = anyFilled ? problem(true) : "";
+    if (!markCardField($(id), $(errId), msg) && !firstBad) firstBad = $(id);
+  });
+  if (firstBad && focusFirst) {
+    firstBad.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    setTimeout(() => firstBad.focus({ preventScroll: true }), 350);
+  }
+  return !firstBad;
+}
+/* Flag as soon as a field is complete or left — never mid-typing.
+   A complete, correct field quietly advances to the next one. */
+function checkCardField(id, advanceTo) {
+  const [, errId, problem] = CARD_FIELDS.find(([f]) => f === id);
+  const msg = problem(false);
+  markCardField($(id), $(errId), msg);
+  if (!msg && advanceTo) $(advanceTo).focus();
   return !msg;
 }
 $("cardNumberInput").addEventListener("input", (e) => {
   const digits = e.target.value.replace(/\D/g, "").slice(0, 19);
-  e.target.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
-  const complete = digits.length === 16 || (digits.length === 15 && /^3[47]/.test(digits));
-  if (complete) $("cardExpiryInput").focus(); // no tap to the next field
+  const amex = /^3[47]/.test(digits);
+  e.target.value = amex
+    ? [digits.slice(0, 4), digits.slice(4, 10), digits.slice(10, 15)].filter(Boolean).join(" ")
+    : digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+  setFieldError(e.target, $("cardNumberError"), "");
+  e.target.classList.remove("is-valid");
+  const brand = cardBrand(digits);
+  const complete = (brand && brand.lengths.includes(digits.length) &&
+    (digits.length >= 15 || digits.length === Math.max(...brand.lengths))) ||
+    (!brand && digits.length >= 16); // unrecognized brand at full length
+  if (complete) checkCardField("cardNumberInput", "cardExpiryInput");
+  if ($("cardCvcInput").value) checkCardField("cardCvcInput"); // Amex changes code length
 });
 $("cardExpiryInput").addEventListener("input", (e) => {
   const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
-  e.target.value = digits.length > 2 ? digits.slice(0,2) + " / " + digits.slice(2) : digits;
-  if (digits.length === 4) $("cardCvcInput").focus();
+  e.target.value = digits.length > 2 ? digits.slice(0, 2) + " / " + digits.slice(2) : digits;
+  setFieldError(e.target, $("cardExpiryError"), "");
+  e.target.classList.remove("is-valid");
+  if (digits.length === 4) checkCardField("cardExpiryInput", "cardCvcInput");
 });
 $("cardCvcInput").addEventListener("input", (e) => {
   e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
-  if (e.target.value.length === 3) $("placeOrderButton").focus();
+  setFieldError(e.target, $("cardCvcError"), "");
+  e.target.classList.remove("is-valid");
+  const brand = cardBrand(cardDigits("cardNumberInput"));
+  const want = brand ? brand.cvc : 3;
+  if (e.target.value.length === want) checkCardField("cardCvcInput", "placeOrderButton");
+  else if (e.target.value.length > want) checkCardField("cardCvcInput");
 });
-["cardNumberInput","cardExpiryInput","cardCvcInput"].forEach((id) =>
-  $(id).addEventListener("blur", validateCardIfUsed));
+CARD_FIELDS.forEach(([id]) => $(id).addEventListener("blur", () => {
+  if (cardDigits(id)) checkCardField(id);
+}));
 $("printReceiptButton").addEventListener("click", () => window.print());
 
 
@@ -1245,7 +1423,7 @@ function fillRestaurantInfo() {
   const dir = $("directionsLink");
   if (dir) dir.href = "https://www.google.com/maps/search/?api=1&query=" +
     encodeURIComponent(RESTAURANT.name + " " + RESTAURANT.address);
-  if (!RESTAURANT.open) set("statusText", "Closed");
+  if (!RESTAURANT.open) set("statusText", `Closed · opens ${RESTAURANT.opensAt}`);
   else set("statusText", `Open now · until ${RESTAURANT.closesAt}`);
 }
 
@@ -1254,7 +1432,7 @@ function init() {
   $("restaurantName").textContent = RESTAURANT.name;
   $("restaurantTitle").textContent = RESTAURANT.name;
   $("restaurantMeta").textContent = `${RESTAURANT.cuisine} · ${RESTAURANT.city}`;
-  $("statusText").textContent = RESTAURANT.open ? "Open now" : "Closed";
+  $("statusText").textContent = RESTAURANT.open ? "Open now" : `Closed · opens ${RESTAURANT.opensAt}`;
   $("statusDot").classList.toggle("closed", !RESTAURANT.open);
   $("openBadge").classList.toggle("is-closed", !RESTAURANT.open);
   fillRestaurantInfo();
@@ -1273,10 +1451,22 @@ function init() {
         state.phoneVerified = true; state.verifiedPhoneDigits = d.verifiedPhone;
         setVerifiedUI();
         $("codeStatus").textContent = "Phone verified on this device.";
+        $("codeStatus").classList.add("is-success");
       } }
   } catch (e) { /* saved details are optional */ }
   renderTracking(0);
   renderStars(0);
+  syncFloatLabels();
+  renumberSteps();
+  /* Sticky checkout bar hides itself while the real Place Order
+     button is on screen — one total, one action at a time. */
+  const placeBlock = document.querySelector(".place-order-block");
+  if (placeBlock && "IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      entries.forEach((entry) =>
+        $("checkoutStickyBar").classList.toggle("is-yielded", entry.isIntersecting));
+    }, { threshold: 0.35 }).observe(placeBlock);
+  }
   $("cartDrawer").inert = true;
   setFulfilment(state.fulfilment || "delivery");
   updateOnlineBanner();
@@ -1316,3 +1506,43 @@ document.addEventListener("error", (e) => {
 })();
 
 $("backToMenuButton").addEventListener("click", () => showView("menu"));
+
+/* Category tab bar is flat until it sticks under the header,
+   then a soft shadow separates it from scrolling dishes. */
+(function stuckShadow() {
+  const nav = $("categoryNav");
+  if (!nav) return;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    nav.classList.toggle("is-stuck",
+      nav.getBoundingClientRect().top <= 54.5 && window.scrollY > 8);
+  };
+  window.addEventListener("scroll", () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
+})();
+
+/* Swipe-to-close from the dialog/drawer head (body scroll untouched):
+   drag the dish sheet down or the cart drawer right past 70px. */
+(function swipeClose() {
+  const wire = (head, axis, close) => {
+    if (!head) return;
+    let start = null;
+    head.addEventListener("touchstart", (e) => {
+      if (e.target.closest("button")) return;
+      const t = e.changedTouches[0];
+      start = axis === "y" ? t.clientY : t.clientX;
+    }, { passive: true });
+    head.addEventListener("touchend", (e) => {
+      if (start === null) return;
+      const t = e.changedTouches[0];
+      const delta = (axis === "y" ? t.clientY : t.clientX) - start;
+      start = null;
+      if (delta > 70) close();
+    }, { passive: true });
+  };
+  wire(document.querySelector(".modal-head"), "y", closeItemModal);
+  wire(document.querySelector(".drawer-head"), "x", closeDrawer);
+})();

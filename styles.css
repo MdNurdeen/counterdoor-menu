@@ -960,3 +960,199 @@ h2{font-weight:700}
   #checkoutView h1,#trackingView h1{font-size:22px}
   .menu-section>h2{font-size:18px}
 }
+
+/* v1.15.0 — no visible field headers (Noor: placeholder explains the
+   field). Placeholder carries the name + example while empty; a small
+   floating label appears on the field's top border the moment it has
+   a value, so a filled field is never a mystery (expiry vs CVC,
+   unit/buzzer). aria-labels always name the field for screen readers.
+   Notch label = zero layout shift, expiry/CVC stay pixel-aligned. */
+.float-field{position:relative}
+.field .float-label{
+  position:absolute;top:-7px;left:10px;z-index:2;
+  display:block;margin:0;padding:0 5px;
+  background:#fff;border-radius:3px;
+  font-size:11px;font-weight:600;line-height:1.35;letter-spacing:.02em;
+  color:var(--muted);white-space:nowrap;pointer-events:none;
+  opacity:0;transform:translateY(3px);
+  transition:opacity 120ms ease,transform 120ms ease;
+}
+.float-field.has-value .float-label{opacity:1;transform:none}
+.float-field.is-valid .float-label{color:#15803d}
+.float-field input.is-valid{border-color:#16a34a}
+::placeholder{color:#6b6660;font-size:15px}
+.field .field-error{display:block;margin:6px 0 0}
+.field .field-hint{display:block}
+.when-toggle{margin-top:0}
+.code-status{margin:8px 0 0}
+.code-status:empty{margin:0}
+.code-status.is-error{color:var(--danger);font-weight:600}
+.code-status.is-success{color:#15803d;font-weight:600}
+#codeStatus.is-error{color:var(--danger)}
+/* Checkout steps: subtle number, renumbered when panels hide (pickup) */
+.step-num{
+  display:inline-grid;place-items:center;vertical-align:-5px;
+  width:22px;height:22px;margin-right:9px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);
+  font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;
+}
+/* Fewer borders: spacing + tint separate sections, not a box each */
+.panel{border-color:transparent}
+.order-again{border-color:transparent}
+/* One primary action: demoted secondaries sit as quiet text links */
+.info-actions{align-items:center;gap:18px}
+.tracking-actions .text-button{flex:1 1 44%;justify-content:center;min-height:48px}
+.order-again-actions{gap:18px}
+/* Sticky checkout bar yields when the real Place Order is on screen:
+   one total, one button, never both at once. */
+.checkout-sticky-bar.is-yielded{display:none!important}
+@media(prefers-reduced-motion:reduce){.field .float-label{transition:none}}
+
+/* v1.15.0 popup + notification audit (Noor: no big popups, professional).
+   One message system: error = red inline under the field with icon;
+   warning = calm amber strip, radius 12 like every other surface;
+   success = quiet green; info = neutral muted. Real SVG icons, no emoji. */
+.modal{max-height:92dvh;border-radius:16px 16px 0 0;overscroll-behavior:contain}
+@media(min-width:640px){.modal{border-radius:16px}}
+.modal-head{position:sticky;top:0;z-index:3;background:var(--surface);border-radius:16px 16px 0 0}
+.drawer-body{overscroll-behavior:contain}
+@keyframes sheet-in{from{transform:translateY(18px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+.modal-backdrop:not([hidden]){animation:fade-in 160ms ease}
+.modal-backdrop:not([hidden]) .modal{animation:sheet-in 180ms ease}
+.drawer-backdrop:not([hidden]){animation:fade-in 160ms ease}
+@media(prefers-reduced-motion:reduce){.modal-backdrop:not([hidden]),.modal-backdrop:not([hidden]) .modal,.drawer-backdrop:not([hidden]){animation:none}}
+/* Toast sits just above the cart bar when there is one, near the
+   bottom edge when there is not — never floating mid-air, never
+   covering the main button. */
+.added-toast{bottom:calc(16px + env(safe-area-inset-bottom))}
+body.has-cart-bar .added-toast{bottom:calc(82px + env(safe-area-inset-bottom))}
+/* Message strips: one radius, one padding, icon + text */
+.warning-note,.test-note,.saved-note{border-radius:12px;padding:10px 12px 10px 38px;position:relative;line-height:1.45}
+.warning-note::before,.test-note::before,.saved-note::before{
+  content:"";position:absolute;left:13px;top:12px;width:16px;height:16px;
+  background-repeat:no-repeat;background-size:16px 16px}
+.warning-note::before,.test-note::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a5b00' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 2.5 20h19z'/%3E%3Cpath d='M12 10v4M12 17.2v.3'/%3E%3C/svg%3E")}
+.saved-note::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314532d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.5 5 5L20 6.5'/%3E%3C/svg%3E")}
+/* Inline errors: red, icon, plain words, under the exact field */
+.field-error,.code-status.is-error{padding-left:20px;position:relative}
+.field-error::before,.code-status.is-error::before{
+  content:"";position:absolute;left:0;top:1px;width:15px;height:15px;
+  background-repeat:no-repeat;background-size:15px 15px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b42318' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v5M12 16.4v.3'/%3E%3C/svg%3E")}
+.code-status.is-success{padding-left:20px;position:relative}
+.code-status.is-success::before{
+  content:"";position:absolute;left:0;top:1px;width:15px;height:15px;
+  background-repeat:no-repeat;background-size:15px 15px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315873d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.5 5 5L20 6.5'/%3E%3C/svg%3E")}
+/* Status lines that can be error/warning/success share the same voice */
+.status-error{color:var(--danger)!important;font-weight:600}
+.status-warning{color:#7c4a00!important;font-weight:600}
+.status-success{color:#15803d!important;font-weight:600}
+.offline-banner::before{
+  content:"";display:inline-block;vertical-align:-3px;width:16px;height:16px;margin-right:8px;
+  background-repeat:no-repeat;background-size:16px 16px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.6v.3'/%3E%3C/svg%3E")}
+/* Swipe-to-close heads own their gesture (else browser scroll steals it) */
+.modal-head,.drawer-head{touch-action:none}
+
+/* v1.15.0 design-system pass (Noor's 10 suggestions, genuinely-good ones).
+   Spacing rhythm 4/8/12/16/24 on key surfaces; one type size per role;
+   green = tap/selected/status only; radius system 8 small / 12 controls /
+   16 panels+sheets / pill; pressed+hover+focus on everything tappable. */
+:root{--r-sm:8px;--r-md:12px;--r-lg:16px;--r-pill:999px}
+/* 1 spacing */
+.panel{padding:16px}
+.field{margin-bottom:12px}
+.field-row{gap:12px}
+.choice-row{gap:12px;margin-bottom:16px}
+.verify-row{gap:12px}
+.tip-row{gap:8px}
+.wallet-buttons{gap:12px}
+.checkout-grid{gap:24px}
+@media(max-width:899px){.checkout-grid{gap:16px}}
+.drawer-head,.modal-head{padding:12px 16px}
+.drawer-body{padding:4px 16px 16px}
+.modal-body{padding:16px}
+.drawer-foot,.modal-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.cart-line{padding:12px 0}
+.option-row{padding:12px 0}
+.order-again{padding:12px 16px;margin-bottom:16px}
+.menu-section{padding:24px 0 0}
+.menu-section>h2{margin-bottom:8px}
+.deals-row{gap:12px}
+.upsell{margin-top:16px}
+.totals{margin-top:16px}
+.info-actions{gap:16px}
+/* 2 one type size per role */
+.item-name,.cart-line-name{font-size:15.5px;font-weight:650}
+.upsell-name{font-size:15px}
+.item-price,.deals-row .item-price,.cart-line-price{font-size:15.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.item-desc,#itemModalDesc{font-size:14px;line-height:1.45;color:var(--muted)}
+#itemModalDesc{margin:0 0 16px}
+.field-note,.field-hint,.search-status,.address-attribution,.powered,.app-version{font-size:12.5px}
+.item-meta{font-size:12.5px;color:var(--muted)}
+/* 3 green means tap/selected/status: neutralise decoration */
+.badge{background:#f0efed;color:#44403c}
+.badge-deal{background:var(--warning-soft);color:var(--warning)}
+.step-num{background:#f0efed;color:var(--ink)}
+.saved-note{background:#fafaf9;border-color:var(--border);color:var(--text)}
+.saved-note::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2344403c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.5 5 5L20 6.5'/%3E%3C/svg%3E")}
+.minimum-progress-fill{background:var(--ink)}
+.order-again{background:#fff}
+/* 4/5 price column + photo consistency */
+.item-photo{width:96px;height:80px;aspect-ratio:6/5;border-radius:var(--r-md);background:#f0efed}
+#section-rec .item-photo{width:96px;height:80px}
+@media(max-width:560px){
+  .item-photo,#section-rec .item-photo{width:88px;height:74px}
+}
+.item-photo img{object-position:center}
+.deals-row .item-photo{width:100%;height:auto;aspect-ratio:2/1;border-radius:0}
+@media(min-width:900px){.deals-row .item-photo{height:auto}}
+.modal-photo{aspect-ratio:2/1;height:auto}
+@media(max-width:560px){.modal-photo{height:auto}}
+.upsell-thumb{border-radius:var(--r-sm)}
+/* 6 sticky tab bar: shadow only when stuck */
+.category-nav{transition:box-shadow 160ms ease}
+.category-nav.is-stuck{box-shadow:0 8px 20px rgba(28,25,23,.10)}
+/* 7 pressed / hover / focus feedback on everything tappable */
+button,a,.choice,.menu-item,.option-row{transition:background-color 100ms ease,border-color 100ms ease,transform 100ms ease}
+.btn:active,.add-button:active,.chip-btn:active,.tip-btn:active,.toggle-btn:active,
+.text-button:active,.icon-button:active,.cart-button:active,.star-btn:active{transform:scale(.98)}
+.menu-item:active{background:#fafaf9}
+.choice:active,.option-row:active{background:#fafaf9}
+@media(hover:hover){
+  .btn-secondary:hover,.chip-btn:hover,.tip-btn:hover:not(.is-active){background:#fafaf9}
+  .text-button:hover{text-decoration:underline}
+  .menu-item:hover{background:#fff}
+}
+.menu-item:focus-visible{outline:2.5px solid #14532d;outline-offset:-2px;border-radius:var(--r-md)}
+@media(prefers-reduced-motion:reduce){
+  button,a,.choice,.menu-item,.option-row{transition:none}
+  .btn:active,.add-button:active{transform:none}
+}
+/* 8 quiet skeleton while menu/photos load (fixed boxes = no jumps) */
+.menu-skeleton{padding:24px 0}
+.skeleton-row{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.skeleton-lines{flex:1}
+.skeleton-line{height:14px;border-radius:6px;background:#eceae7;margin-bottom:8px}
+.skeleton-line.short{width:55%}
+.skeleton-photo{width:88px;height:74px;border-radius:var(--r-md);background:#eceae7;flex:none}
+@keyframes skeleton-pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.menu-skeleton{animation:skeleton-pulse 1.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.menu-skeleton{animation:none}}
+/* 9 radius system */
+.btn,.add-button,.row-stepper,.cart-button,.choice,.tip-btn,.search-box,
+.field input,.field select,.address-wrap input,.address-suggestions,
+.added-toast,.warning-note,.test-note,.saved-note,.cart-bar{border-radius:var(--r-md)}
+.panel,.order-again,.deals-row .menu-item,.hero{border-radius:var(--r-lg)}
+.fulfilment-toggle{border-radius:var(--r-md)}
+.toggle-btn{border-radius:var(--r-sm)}
+.badge{border-radius:6px}
+.tag,.chip-btn,.open-badge{border-radius:var(--r-pill)}
+/* 10 cart count quiet bump on add */
+@keyframes count-bump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+.cart-count.is-bumping{animation:count-bump 220ms ease}
+@media(prefers-reduced-motion:reduce){.cart-count.is-bumping{animation:none}}
+/* Deals card order: photo, body, Add (flex column follows DOM otherwise) */
+.deals-row .item-photo{order:-1}
