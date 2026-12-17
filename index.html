@@ -47,7 +47,6 @@
         <h1 id="restaurantTitle">Punjabi Kitchen</h1>
         <span class="open-badge" id="openBadge"><span class="status-dot" id="statusDot" aria-hidden="true"></span><span id="statusText">Open now</span></span>
       </div>
-      <p class="delivery-terms" id="deliveryTerms"></p>
       <p class="restaurant-meta-line"><span id="restaurantMeta">North Indian &middot; Halifax</span></p>
     </div>
     <div class="fulfilment-toggle" role="group" aria-label="Choose delivery or pickup">
@@ -73,7 +72,7 @@
   <div class="search-row">
     <label class="search-box">
       <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="searchInput" maxlength="60" placeholder="Search dishes &mdash; try biryani" autocomplete="off" aria-label="Search the menu">
+      <input type="search" id="searchInput" maxlength="60" placeholder="Search dishes" autocomplete="off" aria-label="Search the menu">
       <button type="button" class="search-clear" id="searchClear" aria-label="Clear search" hidden>
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -103,9 +102,7 @@
     <ul class="info-list">
       <li id="infoAddress"></li>
       <li id="infoHours"></li>
-      <li>Prices are set by the restaurant. No service fee added by CounterDoor.</li>
       <li>Online payment only &mdash; Apple Pay, Google Pay, or card.</li>
-      <li id="infoFees"></li>
       <li id="infoArea"></li>
       <li>Allergies? Call us before ordering and we will tell you what is in each dish. Dishes may contain or come in contact with common allergens.</li>
     </ul>
@@ -114,7 +111,7 @@
       <a class="btn btn-secondary" id="directionsLink" href="#" target="_blank" rel="noopener">Get directions</a>
     </div>
     <p class="powered">Ordering powered by CounterDoor &middot; Demo build: sample menu, test code, and test payments &mdash; no real orders yet.</p>
-    <p class="app-version">App version 1.11.0</p>
+    <p class="app-version">App version 1.12.0</p>
   </section>
 </main>
 
@@ -319,7 +316,6 @@
       <button type="button" class="btn btn-primary btn-block" id="placeOrderButton">Verify phone to continue</button>
       <p class="warning-note" id="checkoutMinimumWarning" role="status" hidden></p>
       <p class="muted small" id="placeOrderNote" role="status">Use the temporary test code above to unlock the test order flow.</p>
-      <p class="field-note">No service fee. The total you see is the total you pay.</p>
       </div>
     </fieldset>
   </div>

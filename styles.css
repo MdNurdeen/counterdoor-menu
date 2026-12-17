@@ -880,3 +880,46 @@ button,.add-button,.row-stepper,.line-qty,.qty-stepper{
 .card-row .field>span{min-height:2.6em}
 #placeOrderButton,.payment-panel{scroll-margin-bottom:120px}
 @media(max-width:560px){.card-row .field>span{min-height:0}}
+
+/* v1.12.0 — cleaner header + 10 design tweaks (Dec 16, 2026) */
+/* 4. Deals carousel: first/last card align with page gutter.
+   scroll-padding stops snap from pulling card 1 flush to the edge. */
+.deals-row{scroll-padding-left:16px;scroll-padding-right:16px}
+@media(min-width:700px){.deals-row{scroll-padding-left:20px;scroll-padding-right:20px}}
+/* Bug fix: vertical swipe starting on a deal card (or category bar)
+   must scroll the page; horizontal swipe scrolls the carousel.
+   pan-x alone trapped vertical touch. manipulation on controls
+   (rapid-tap no-zoom) is untouched. */
+.deals-row,.deals-row .menu-item,.category-nav,.category-link{touch-action:pan-x pan-y}
+.deals-row .item-photo img{-webkit-user-drag:none;user-select:none}
+/* 5. Sticky header fully opaque so scrolled content (e.g. Order
+   again) never shows through; anchors clear header + category bar. */
+.site-header{background:#fff}
+.order-again,.info-block{scroll-margin-top:108px}
+/* 6. Category tabs: first tab text aligns with heading gutter. */
+.category-link:first-child{padding-left:0}
+.category-nav{gap:14px}
+@media(max-width:560px){.category-nav{gap:10px}.category-link{padding-left:2px;padding-right:2px}.category-link:first-child{padding-left:0}}
+/* 7. Calmer colour: price in charcoal, green reserved for Add /
+   active states; dietary tags neutral outline only. */
+.item-price,.deals-row .item-price{color:var(--ink)}
+.item-meta{color:var(--muted)}
+.tag-veg{color:#57534e;border-color:var(--border-strong);background:transparent}
+/* 8. Section headings only (notes removed): tighter rhythm. */
+.menu-section{padding-top:20px}
+.menu-section>h2{margin-bottom:8px}
+/* 9. Shorter hero, one radius family, tighter restaurant head
+   now that the fee/minimum line is gone. */
+.hero{border-radius:12px}
+.hero img{height:148px}
+@media(max-width:560px){.hero img{height:96px}}
+.restaurant-head{padding:12px 0 10px}
+.restaurant-meta-line{margin-top:2px}
+/* 10. Quieter footer: Good to know is address/hours/allergy only,
+   demo + version lines small and muted. */
+.info-block{padding-bottom:44px}
+.info-list li{margin-bottom:4px}
+.powered{margin-top:18px}
+/* Scroll chaining: contain only horizontally so vertical swipes
+   starting on deals/tab bar scroll the page. */
+.deals-row,.category-nav{overscroll-behavior-x:contain;overscroll-behavior-y:auto}

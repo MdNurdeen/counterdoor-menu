@@ -205,7 +205,6 @@ function renderMenu() {
     if (!items.length) return "";
     return `<section class="menu-section" id="section-${section.id}">
       <h2>${esc(section.title)}</h2>
-      ${section.note ? `<p class="section-note">${esc(section.note)}</p>` : ""}
       <div class="menu-grid${section.id === "deals" && !q ? " deals-row" : ""}">${items.map((i) => itemCard(i, section.id === "deals" && !q)).join("")}</div>
     </section>`;
   }).join("");
@@ -1091,14 +1090,12 @@ showView = function (name) {
 
 
 function fillRestaurantInfo() {
-  const terms = $("deliveryTerms");
-  if (terms) terms.textContent =
-    `Delivery from ${money(RESTAURANT.deliveryBaseFeeCents)} (first ${RESTAURANT.deliveryIncludedKm} km, then ${money(RESTAURANT.deliveryPerKmCents)}/km) · ${money(RESTAURANT.minimumDeliveryCents)} minimum · No service fee`;
+  /* Header stays clean: delivery fee + minimum appear only in
+     cart/checkout, where the customer needs them before paying. */
   const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
   set("infoAddress", RESTAURANT.address);
   set("infoHours", `Open today ${RESTAURANT.hoursToday}`);
   set("infoArea", `Delivery: ${RESTAURANT.deliveryArea}. Area is checked before payment.`);
-  set("infoFees", `Delivery fee depends on distance: ${money(RESTAURANT.deliveryBaseFeeCents)} covers the first ${RESTAURANT.deliveryIncludedKm} km, then ${money(RESTAURANT.deliveryPerKmCents)} per extra km. Your exact fee is shown in the total before you pay. ${money(RESTAURANT.minimumDeliveryCents)} minimum · 15% HST shown in your total.`);
   const call = $("callRestaurantLink");
   if (call) { call.href = RESTAURANT.phoneHref; call.setAttribute("aria-label", `Call ${RESTAURANT.name} at ${RESTAURANT.phoneDisplay}`); }
   const callText = $("callRestaurantText");
