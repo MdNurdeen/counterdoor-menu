@@ -5,22 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Order — Punjabi Kitchen</title>
 <meta name="description" content="Order direct from Punjabi Kitchen. Pickup and delivery, same prices as in store.">
+<meta name="theme-color" content="#14532d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314532d'/%3E%3Cpath d='M8 21h16M9.5 21a6.5 6.5 0 0 1 13 0M16 14.5V12M13.5 12h5' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="#" aria-label="Punjabi Kitchen home">
+    <a class="brand" href="#top" data-nav="top" aria-label="Punjabi Kitchen home">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17h16M5 17a7 7 0 0 1 14 0M12 10V8M10 8h4"/></svg>
       </span>
       <span class="brand-name" id="restaurantName">Punjabi Kitchen</span>
     </a>
     <nav class="header-nav" aria-label="Main">
-      <a href="#menu">Menu</a>
-      <a href="#deals">Deals</a>
-      <a href="#info">Info</a>
+      <a href="#section-rec" data-nav="section-rec">Menu</a>
+      <a href="#section-deals" data-nav="section-deals">Deals</a>
+      <a href="#info" data-nav="info">Info</a>
     </nav>
     <button class="cart-button" id="cartButton" type="button" aria-label="Open cart">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7L5 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
@@ -30,7 +32,7 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="top">
   <div class="hero"><img src="images/hero.jpg" alt="Inside Punjabi Kitchen" width="1200" height="675" fetchpriority="high"></div>
 
   <!-- Restaurant status -->
@@ -45,9 +47,9 @@
         <span id="timePromise">Pickup in 20 min &middot; Delivery in 35&ndash;45 min</span>
       </p>
     </div>
-    <div class="fulfilment-toggle" role="tablist" aria-label="Pickup or delivery">
-      <button type="button" role="tab" aria-selected="true" data-fulfilment="delivery" class="toggle-btn is-active">Delivery</button>
-      <button type="button" role="tab" aria-selected="false" data-fulfilment="pickup" class="toggle-btn">Pickup</button>
+    <div class="fulfilment-toggle" role="group" aria-label="Choose delivery or pickup">
+      <button type="button" aria-pressed="true" data-fulfilment="delivery" class="toggle-btn is-active">Delivery</button>
+      <button type="button" aria-pressed="false" data-fulfilment="pickup" class="toggle-btn">Pickup</button>
     </div>
   </section>
 
@@ -68,15 +70,23 @@
     <label class="search-box">
       <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input type="search" id="searchInput" placeholder="Search the menu" autocomplete="off" aria-label="Search the menu">
+      <button type="button" class="search-clear" id="searchClear" aria-label="Clear search" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </label>
+    <p class="search-status" id="searchStatus" role="status" hidden></p>
   </div>
 
   <!-- Categories -->
-  <nav class="category-nav" id="categoryNav" aria-label="Menu categories"></nav>
+  <nav class="category-nav" id="categoryNav" aria-label="Jump to a menu section"></nav>
 
   <!-- Menu sections render here -->
   <div id="menuSections"></div>
-  <p class="empty-state" id="searchEmpty" hidden>No items match your search.</p>
+  <div class="empty-state empty-panel" id="searchEmpty" hidden>
+    <p><strong>No items match your search.</strong></p>
+    <p class="muted">Try a dish name like &ldquo;biryani&rdquo;, or browse the full menu.</p>
+    <button type="button" class="btn btn-secondary" id="clearSearchButton">Show full menu</button>
+  </div>
 
   <section class="info-block" id="info">
     <h2>Good to know</h2>
@@ -98,7 +108,7 @@
 
 <!-- Cart drawer -->
 <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
-<aside class="drawer" id="cartDrawer" aria-label="Your cart" aria-hidden="true">
+<aside class="drawer" id="cartDrawer" tabindex="-1" aria-label="Your cart" aria-hidden="true">
   <div class="drawer-head">
     <h2>Your order</h2>
     <button type="button" class="icon-button" id="closeDrawer" aria-label="Close cart">
@@ -106,7 +116,12 @@
     </button>
   </div>
   <div class="drawer-body">
-    <p class="empty-state" id="cartEmpty">Your cart is empty.</p>
+    <div class="empty-state empty-panel cart-empty" id="cartEmpty">
+      <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7L5 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
+      <p><strong>Your cart is empty.</strong></p>
+      <p class="muted">Add something from the menu to get started.</p>
+      <button type="button" class="btn btn-secondary" id="browseMenuButton">Browse menu</button>
+    </div>
     <ul class="cart-lines" id="cartLines"></ul>
 
     <div class="upsell" id="upsellBlock" hidden>
@@ -120,7 +135,7 @@
       <div class="total-row"><span>Tax (15% HST)</span><span id="taxValue">$0.00</span></div>
       <div class="total-row" id="tipRow"><span>Driver tip</span><span id="tipValue">$0.00</span></div>
       <div class="total-row total-grand"><span>Total</span><span id="grandTotalValue">$0.00</span></div>
-      <p class="muted small" id="minimumWarning" hidden></p>
+      <p class="warning-note" id="minimumWarning" role="status" hidden></p>
     </div>
   </div>
   <div class="drawer-foot">
@@ -130,7 +145,7 @@
 
 <!-- Item detail dialog -->
 <div class="modal-backdrop" id="itemBackdrop" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+  <div class="modal" id="itemModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle" aria-describedby="itemModalDesc">
     <div class="modal-head">
       <h2 id="itemModalTitle"></h2>
       <button type="button" class="icon-button" id="closeItemModal" aria-label="Close">
@@ -183,7 +198,7 @@
         <label class="field"><span>Street address</span><input type="text" id="addressInput" autocomplete="street-address" placeholder="123 Main St"></label>
         <div class="field-row">
           <label class="field"><span>Unit / buzzer</span><input type="text" id="unitInput" autocomplete="off"></label>
-          <label class="field"><span>Postal code</span><input type="text" id="postalInput" autocomplete="postal-code" placeholder="B3K 1A1"></label>
+          <label class="field"><span>Postal code</span><input type="text" id="postalInput" autocomplete="postal-code" autocapitalize="characters" placeholder="B3K 1A1"></label>
         </div>
         <label class="field"><span>Delivery notes</span><input type="text" id="notesInput" placeholder="Leave at front door"></label>
         <p class="field-note" id="areaNote">We check the delivery area before payment.</p>
@@ -192,21 +207,22 @@
       <fieldset class="panel">
         <legend>Your details</legend>
         <label class="field"><span>Name</span><input type="text" id="nameInput" autocomplete="name"></label>
-        <label class="field"><span>Mobile number</span><input type="tel" id="phoneInput" autocomplete="tel" placeholder="(902) 555-0100"></label>
+        <label class="field"><span>Mobile number</span><input type="tel" id="phoneInput" autocomplete="tel" inputmode="tel" placeholder="(902) 555-0100"></label>
         <div class="verify-row">
           <button type="button" class="btn btn-secondary" id="sendCodeButton">Send text code</button>
           <span class="muted small" id="codeStatus" role="status"></span>
         </div>
         <div class="verify-row" id="codeRow" hidden>
-          <label class="field code-field"><span>6-digit code</span><input type="text" id="codeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+          <label class="field code-field"><span>6-digit code</span><input type="text" id="codeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></label>
           <button type="button" class="btn btn-secondary" id="verifyCodeButton">Verify</button>
         </div>
         <p class="field-note">The code confirms your number so the restaurant can reach you. No password, no account to create.</p>
+        <p class="test-note" id="testCodeNote">Temporary test code: <strong>123456</strong> &mdash; real text codes coming with SMS setup.</p>
       </fieldset>
 
-      <fieldset class="panel">
+      <fieldset class="panel" id="tipPanel">
         <legend>Tip for your driver</legend>
-        <div class="tip-row" id="tipRow">
+        <div class="tip-row" id="tipButtons">
           <button type="button" class="tip-btn" data-tip="0">No tip</button>
           <button type="button" class="tip-btn" data-tip="10">10%</button>
           <button type="button" class="tip-btn is-active" data-tip="15">15%</button>
@@ -222,7 +238,7 @@
         <div class="card-placeholder" id="cardElementPlaceholder">
           Card payment loads here securely through Stripe. Card details never touch our servers.
         </div>
-        <p class="field-note" id="paymentNote">Payment is not connected yet in this build. Orders cannot be placed until Stripe is set up.</p>
+        <p class="field-note" id="paymentNote">Test mode: no payment is taken. Real Apple Pay and card payment come with Stripe setup.</p>
       </fieldset>
     </div>
 
@@ -237,6 +253,7 @@
         <div class="total-row total-grand"><span>Total</span><span id="sumTotal">$0.00</span></div>
       </div>
       <button type="button" class="btn btn-primary btn-block" id="placeOrderButton" disabled>Verify phone to continue</button>
+      <p class="warning-note" id="checkoutMinimumWarning" role="status" hidden></p>
       <p class="muted small" id="placeOrderNote" role="status"></p>
     </aside>
   </div>
@@ -251,6 +268,8 @@
     <button type="button" class="btn btn-secondary" id="messageRestaurantButton">Message restaurant</button>
     <button type="button" class="btn btn-secondary" id="messageDriverButton">Message driver</button>
     <a class="btn btn-secondary" id="callDriverLink" href="#" hidden>Call driver</a>
+    <p class="field-note tracking-status" id="trackingStatus" role="status"></p>
+    <button type="button" class="btn btn-secondary" id="simulateStepButton" hidden>Simulate next step (test)</button>
   </div>
   <div class="panel" id="ratingPanel" hidden>
     <h2>How was it?</h2>
@@ -261,6 +280,7 @@
   </div>
 </section>
 
+<p class="visually-hidden" id="liveStatus" role="status" aria-live="polite"></p>
 <script src="app.js"></script>
 </body>
 </html>

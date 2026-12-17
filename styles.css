@@ -468,3 +468,164 @@ fieldset.option-group{border:0;padding:0;margin:0 0 20px;min-width:0}
   .status-line .sep{display:none}
   #timePromise{flex-basis:100%}
 }
+
+/* Iteration 3 (Dec 16, 2026) — total polish + Noor feedback:
+   compact/full layout, section jump-nav (not filters), unmistakable
+   Delivery/Pickup active state, smaller smarter cards. */
+:root{--faint:#78716c}
+body.no-scroll{overflow:hidden}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{padding:0 16px}
+@media(min-width:700px){.wrap{padding:0 20px}}
+.site-header{background:rgba(255,255,255,.97)}
+.header-inner{height:54px;gap:20px}
+.header-nav a{display:inline-flex;align-items:center;min-height:44px}
+.hero{margin:12px 0 0;border-radius:14px}
+.hero img{height:200px;object-position:center 62%}
+@media(max-width:560px){.hero img{height:138px}}
+.restaurant-head{padding:16px 0 12px;gap:14px;align-items:center}
+.restaurant-head h1{font-size:25px;margin-bottom:2px}
+.status-line{margin-top:6px;font-size:14px}
+@media(max-width:560px){.restaurant-head h1{font-size:23px}}
+
+/* Delivery/Pickup: active is filled deep green, unmistakable at a glance */
+.fulfilment-toggle{background:#e7e5e4;border-color:#d6d3d1;padding:3px;border-radius:10px}
+.toggle-btn{min-height:42px;border-radius:8px;color:#44403c;font-weight:600}
+.toggle-btn.is-active{background:#14532d;color:#fff;font-weight:700}
+.toggle-btn:not(.is-active):hover{color:var(--ink)}
+
+/* Order again: compact */
+.order-again{padding:12px 16px;margin-bottom:14px;background:#f0fdf4;border-color:#bbf7d0}
+.order-again h2{font-size:17px}
+.order-again .btn{min-height:44px}
+
+/* Search */
+.search-row{margin-bottom:8px}
+.search-box{max-width:560px;height:46px;position:relative}
+.search-box input{font-size:16px;min-width:0}
+.search-box input::-webkit-search-cancel-button{display:none}
+.search-clear{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:#f5f5f4;color:#44403c}
+.search-status{margin:6px 2px 0;font-size:13px;color:var(--muted)}
+
+/* Category chips -> section jump navigation: text tabs, underline active.
+   These jump to sections on the page; they do not filter. */
+.category-nav{top:54px;gap:2px;padding:0;background:#fafaf9;border-bottom:1px solid var(--border);margin:0 -16px;padding-left:16px;padding-right:16px}
+@media(min-width:700px){.category-nav{margin:0 -20px;padding-left:20px;padding-right:20px}}
+.category-link{border:0;border-radius:0;background:transparent;padding:10px 12px;min-height:44px;font-size:14.5px;font-weight:550;color:#57534e;border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.category-link:hover{color:var(--ink);border-color:transparent}
+.category-link.is-active{background:transparent;color:#14532d;font-weight:700;border-bottom-color:#14532d}
+
+/* Sections + smaller smarter cards: more dishes per screen */
+.menu-section{padding:18px 0 2px;scroll-margin-top:112px}
+.menu-section>h2{font-size:19px;margin-bottom:2px}
+.section-note{margin:0 0 10px;font-size:13.5px}
+.menu-grid{gap:10px}
+@media(min-width:700px){.menu-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:699px){.menu-grid{grid-template-columns:1fr}}
+.menu-item{padding:12px;column-gap:12px;row-gap:8px;border-radius:14px}
+.item-photo{width:96px;height:78px;border-radius:10px}
+#section-rec .item-photo{width:112px;height:86px}
+.item-name{font-size:15px;margin-bottom:2px}
+.item-desc{font-size:13px;line-height:1.42;margin-bottom:4px}
+.item-price{font-size:14.5px;padding-top:4px}
+.add-button{height:40px;min-height:40px;font-size:13.5px;border-radius:9px}
+@media(max-width:560px){
+  .menu-item{padding:11px 12px}
+  .item-photo{width:82px;height:68px}
+  #section-rec .item-photo{width:88px;height:72px}
+  .add-button{height:40px;min-height:40px}
+}
+.menu-item.sold-out{opacity:1}
+.menu-item.sold-out .item-photo img{filter:grayscale(.85)}
+.menu-item.sold-out .item-name,.menu-item.sold-out .item-desc{color:#78716c}
+.menu-item.sold-out .item-price{color:#78716c}
+.add-button:disabled{background:#f5f5f4;color:#57534e;border-color:#e7e5e4}
+
+/* Info */
+.info-block{margin-top:26px;padding:20px 0 36px}
+.powered{color:#78716c}
+
+/* Cart bar: centered, capped width, safe area */
+.cart-bar{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));bottom:calc(12px + env(safe-area-inset-bottom));border-radius:12px;min-height:54px;padding:13px 18px}
+@media(max-width:560px){body{padding-bottom:0}body.has-cart-bar{padding-bottom:82px}}
+
+/* Drawer / modal layering + empty states */
+.drawer-backdrop{z-index:50}
+.modal-backdrop{z-index:60;background:rgba(28,25,23,.48)}
+.drawer-backdrop{background:rgba(28,25,23,.48)}
+.empty-panel{text-align:center;padding:28px 18px}
+.empty-panel p{margin:6px 0}
+.empty-panel .btn{margin-top:12px;min-height:44px}
+.cart-empty{color:#a8a29e;margin-top:18px}
+.cart-empty strong{color:var(--ink)}
+.warning-note{background:var(--warning-soft);color:#7c4a00;border:1px solid #f3e2bd;border-radius:9px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin:12px 0 0}
+.drawer-head,.modal-head{padding:14px 18px}
+.drawer-body{padding:4px 18px 16px}
+.drawer-foot,.modal-foot{padding:13px 18px calc(13px + env(safe-area-inset-bottom))}
+.cart-line{padding:11px 0}
+.upsell{margin-top:16px}
+.upsell-item{padding:8px 0}
+.totals{margin-top:14px}
+.modal-photo{height:200px;object-position:center}
+@media(max-width:560px){.modal-photo{height:168px}}
+.modal-body{padding:14px 18px}
+.option-row{padding:10px 0;min-height:44px}
+.option-row:has(input:checked){color:var(--ink);font-weight:550}
+
+/* Checkout compact + clear selected states */
+.checkout-view,.tracking-view{padding-top:18px;padding-bottom:44px}
+.checkout-grid{gap:18px;margin-top:14px}
+.panel{padding:16px 18px;margin-bottom:12px}
+.field{margin-bottom:11px}
+.field input,.field select{font-size:16px;height:48px}
+.choice{min-height:48px;padding:11px 14px}
+.choice:has(input:checked){border-color:#14532d;background:#f0fdf4;color:#14532d}
+.tip-btn.is-active{background:#14532d;border-color:#14532d;color:#fff}
+.verify-row .btn{min-height:48px}
+#codeStatus.is-error{color:var(--danger);font-weight:600}
+.card-placeholder{padding:13px 14px}
+.checkout-summary{top:70px}
+@media(max-width:899px){.checkout-grid{grid-template-columns:1fr}.checkout-summary{position:static}}
+
+/* Tracking */
+.timeline{margin:18px 0}
+.timeline li{color:#78716c;padding-bottom:18px}
+.timeline li.current::before{box-shadow:0 0 0 4px #dcfce7}
+.tracking-status{flex-basis:100%}
+.stars{gap:2px}
+.star-btn{color:#d6d3d1}
+
+/* Focus + inputs (16px stops iOS zoom) */
+:focus-visible{outline:2.5px solid #14532d;outline-offset:2px}
+.search-box:focus-within{border-color:#14532d;box-shadow:0 0 0 3px #dcfce7}
+.field input:focus,.field select:focus{outline:none;border-color:#14532d;box-shadow:0 0 0 3px #dcfce7}
+::placeholder{color:#a8a29e;opacity:1}
+::selection{background:#bbf7d0}
+
+/* Uber Eats layout patterns (not branding): compact divider rows,
+   small square photo right, tight name/price/description. */
+.hero img{height:184px}
+@media(max-width:560px){.hero img{height:126px}}
+.menu-grid{gap:0 32px}
+.menu-item{border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;padding:14px 2px;row-gap:6px}
+.menu-item:hover{border-color:var(--border);background:#fff}
+.item-photo{width:92px;height:76px}
+#section-rec .item-photo{width:100px;height:80px}
+.add-button{height:40px;min-height:40px}
+.item-desc{-webkit-line-clamp:2}
+@media(max-width:560px){
+  .menu-item{padding:12px 0}
+  .item-photo{width:84px;height:70px}
+  #section-rec .item-photo{width:88px;height:72px}
+}
+.icon-button:focus:not(:focus-visible){outline:none}
+.modal-body{padding-bottom:22px}
+@media(max-width:899px){
+  .checkout-summary #placeOrderButton{position:sticky;bottom:12px;box-shadow:0 4px 18px rgba(28,25,23,.18)}
+}
+
+.drawer:focus,.modal:focus{outline:none}
+.upsell-item .btn:disabled{opacity:1}
+
+.test-note{background:#fdf6e9;border:1px solid #f3e2bd;color:#7c4a00;border-radius:9px;padding:10px 12px;font-size:13.5px;margin:12px 0 0}
+.item-photo{background:#f5f5f4}
