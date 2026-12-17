@@ -404,3 +404,36 @@ button { font-family: inherit; cursor: pointer; }
 #section-recommended .item-photo{width:168px;height:138px}
 @media(max-width:560px){#section-recommended .item-photo{width:118px;height:112px}}
 .modal-photo{width:100%;height:220px;object-fit:cover;border-radius:12px;display:block;margin-bottom:14px}
+
+/* Button alignment QC (Dec 16, 2026) — every control sits properly */
+.menu-item{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"body photo" "body add";column-gap:16px;row-gap:10px;align-items:start}
+.item-body{grid-area:body;display:flex;flex-direction:column;align-self:stretch}
+.item-photo{grid-area:photo}
+.item-price{margin-top:auto;padding-top:8px}
+.add-button{grid-area:add;justify-self:stretch;align-self:end;height:44px;min-height:44px;justify-content:center}
+.badge{white-space:nowrap;flex:none}
+.item-name{line-height:1.3}
+.cart-button{min-height:44px}
+@media(max-width:860px){.cart-button{margin-left:auto}}
+.category-nav{background:#fafaf9}
+.category-link{display:inline-flex;align-items:center;min-height:44px}
+.fulfilment-toggle{padding:3px}
+.toggle-btn{min-height:44px;min-width:104px;display:inline-flex;align-items:center;justify-content:center}
+.tip-btn{min-height:44px;display:inline-flex;align-items:center}
+.qty-stepper button{width:44px;height:44px}
+.line-qty button{width:40px;height:40px}
+.star-btn{width:44px;height:44px;display:grid;place-items:center}
+.text-button{min-height:44px}
+.cart-bar{min-height:56px;align-items:center}
+.modal-foot .btn{flex:1}
+.verify-row .btn{min-height:52px}
+.upsell-item .btn{min-height:44px;padding:8px 18px}
+.search-box input{height:100%}
+@media(max-width:560px){
+  .menu-item{padding:14px;column-gap:12px}
+  .item-photo{width:96px;height:96px}
+  #section-recommended .item-photo{width:104px;height:104px}
+  .toggle-btn{min-width:96px}
+  .fulfilment-toggle{width:100%}
+  .toggle-btn{flex:1}
+}
