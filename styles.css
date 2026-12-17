@@ -437,3 +437,34 @@ button { font-family: inherit; cursor: pointer; }
   .fulfilment-toggle{width:100%}
   .toggle-btn{flex:1}
 }
+
+/* Iteration 2 (Dec 16, 2026) — cards were stretched: photo + Add column forced
+   a tall row and price pinned far below the description. Shorter photo, tighter
+   gap, price sits naturally under the text; Add stays under the photo, aligned
+   with the price, 44px target kept. */
+.menu-grid{gap:12px}
+.menu-section{padding:24px 0 2px}
+.menu-item{row-gap:8px;padding:14px}
+.item-photo{width:104px;height:84px}
+#section-recommended .item-photo{width:128px;height:96px}
+.item-desc{margin-bottom:6px}
+.item-price{padding-top:6px}
+@media(max-width:560px){
+  .menu-item{padding:12px 14px;column-gap:12px}
+  .item-photo{width:88px;height:72px}
+  #section-recommended .item-photo{width:92px;height:76px}
+  .modal-photo{height:180px}
+}
+
+/* Iteration 2 state QC fixes */
+fieldset.option-group{border:0;padding:0;margin:0 0 20px;min-width:0}
+.option-group legend{float:left;width:100%;padding:0;margin:0 0 4px}
+.option-group .option-row{clear:both}
+.panel legend{float:left;width:100%;padding:0;margin:0 0 14px}
+.panel>*:not(legend){clear:both}
+.tracking-actions .btn{flex:1 1 44%}
+@media(max-width:560px){
+  .status-line{row-gap:2px}
+  .status-line .sep{display:none}
+  #timePromise{flex-basis:100%}
+}

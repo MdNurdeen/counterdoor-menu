@@ -73,6 +73,7 @@ const state = {
   fulfilment: "delivery",
   cart: [], // {key, itemId, name, unitCents, qty, detail}
   tipPercent: 15,
+  view: "menu",
   phoneVerified: false,
   search: "",
 };
@@ -141,7 +142,7 @@ function renderCart() {
   const t = cartTotals();
   $("cartCount").hidden = t.count === 0;
   $("cartCount").textContent = t.count;
-  $("cartBar").hidden = t.count === 0;
+  $("cartBar").hidden = t.count === 0 || state.view !== "menu";
   $("cartBarLabel").textContent = `View cart (${t.count})`;
   $("cartBarTotal").textContent = money(t.total);
   $("cartEmpty").hidden = t.count > 0;
@@ -171,6 +172,8 @@ function renderCart() {
   $("deliveryFeeRow").hidden = state.fulfilment !== "delivery";
   $("deliveryFeeValue").textContent = money(t.deliveryFee);
   $("taxValue").textContent = money(t.tax);
+  $("tipRow").hidden = state.fulfilment !== "delivery";
+  $("tipValue").textContent = money(t.tip);
   $("grandTotalValue").textContent = money(t.total);
 
   const belowMin = state.fulfilment === "delivery" && t.subtotal > 0 &&
@@ -258,7 +261,9 @@ function closeDrawer() {
   $("cartDrawer").setAttribute("aria-hidden", "true");
 }
 function showView(name) {
+  state.view = name;
   document.querySelector("main").hidden = name !== "menu";
+  renderCart();
   $("checkoutView").hidden = name !== "checkout";
   $("trackingView").hidden = name !== "tracking";
   window.scrollTo({ top: 0 });
