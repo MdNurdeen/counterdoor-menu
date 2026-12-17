@@ -6,6 +6,8 @@
 <title>Order — Punjabi Kitchen</title>
 <meta name="description" content="Order direct from Punjabi Kitchen. Pickup and delivery, same prices as in store.">
 <meta name="theme-color" content="#14532d">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://photon.komoot.io; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314532d'/%3E%3Cpath d='M8 21h16M9.5 21a6.5 6.5 0 0 1 13 0M16 14.5V12M13.5 12h5' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="images/hero.jpg" fetchpriority="high">
 <link rel="dns-prefetch" href="https://photon.komoot.io">
@@ -108,10 +110,10 @@
     </ul>
     <div class="info-actions">
       <a class="btn btn-secondary" id="callRestaurantLink" href="tel:+19025550142"><span id="callRestaurantText">Call the restaurant</span></a>
-      <a class="btn btn-secondary" id="directionsLink" href="#" target="_blank" rel="noopener">Get directions</a>
+      <a class="btn btn-secondary" id="directionsLink" href="#" target="_blank" rel="noopener noreferrer">Get directions</a>
     </div>
     <p class="powered">Ordering powered by CounterDoor &middot; Demo build: sample menu, test code, and test payments &mdash; no real orders yet.</p>
-    <p class="app-version">App version 1.13.0</p>
+    <p class="app-version">App version 1.14.0</p>
   </section>
 </main>
 
@@ -301,13 +303,14 @@
       <div class="pay-divider" aria-hidden="true"><span>or pay by card</span></div>
       <div id="cardElementPlaceholder">
         <label class="field"><span>Card number</span>
-          <input type="text" id="cardNumberInput" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="23"></label>
+          <input type="text" id="cardNumberInput" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" maxlength="23"></label>
         <div class="field-row card-row">
-          <label class="field"><span>Expiry (MM / YY)</span>
-            <input type="text" id="cardExpiryInput" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" maxlength="7"></label>
-          <label class="field"><span>CVC (3 digits on back of card)</span>
-            <input type="text" id="cardCvcInput" inputmode="numeric" autocomplete="cc-csc" placeholder="CVC" maxlength="4"></label>
+          <label class="field"><span>Expiry</span>
+            <input type="text" id="cardExpiryInput" inputmode="numeric" autocomplete="off" placeholder="MM / YY" maxlength="7"></label>
+          <label class="field"><span>CVC</span>
+            <input type="text" id="cardCvcInput" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4"></label>
         </div>
+        <p class="field-hint">CVC is the 3 digits on the back of your card.</p>
         <p class="field-note">Card fields are hosted securely by Stripe in the live version. Card details never touch our servers. Test mode: use 4242 4242 4242 4242, any future date, any CVC — nothing is stored or charged.</p>
         <p class="field-error" id="cardError" role="alert" hidden></p>
       </div>
@@ -337,6 +340,7 @@
     <a class="btn btn-secondary" id="callDriverLink" href="#" hidden>Call driver</a>
     <p class="field-note tracking-status" id="trackingStatus" role="status"></p>
     <button type="button" class="btn btn-secondary" id="printReceiptButton">Print receipt</button>
+    <button type="button" class="btn btn-primary" id="backToMenuButton">Back to menu</button>
     <button type="button" class="btn btn-secondary" id="simulateStepButton" hidden>Simulate next step (test)</button>
   </div>
   <div class="panel" id="ratingPanel" hidden>

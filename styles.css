@@ -877,9 +877,7 @@ button,.add-button,.row-stepper,.line-qty,.qty-stepper{
 .brand{min-height:44px}
 .app-version{color:#78716c}
 :root{--faint:#78716c}
-.card-row .field>span{min-height:2.6em}
 #placeOrderButton,.payment-panel{scroll-margin-bottom:120px}
-@media(max-width:560px){.card-row .field>span{min-height:0}}
 
 /* v1.12.0 — cleaner header + 10 design tweaks (Dec 16, 2026) */
 /* 4. Deals carousel: first/last card align with page gutter.
@@ -929,3 +927,36 @@ button,.add-button,.row-stepper,.line-qty,.qty-stepper{
 .when-toggle .toggle-btn{flex:1}
 .checkout-summary .line-qty{display:inline-flex;margin-top:6px}
 #codeInput[readonly]{background:#eef6f0;border-color:#b9d8c2;color:#14532d}
+
+/* v1.14.0 — type scale + hierarchy (Noor: important text stands out,
+   helper text recedes; no wrapped/over-bold buttons; labels small,
+   quiet, consistent; professional, not AI-looking).
+   Before: buttons 15px/700, field labels 13.5px/600 in ink colour,
+   CVC label wrapped to 2 lines pushing its box 20px below expiry,
+   summary heading 20px/750, checkout title 24-28px/800. */
+.btn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.005em}
+.add-button{font-weight:600}
+.toggle-btn.is-active{font-weight:650}
+.category-link{font-size:14px}
+.category-link.is-active{font-weight:650}
+.row-stepper{font-weight:650}
+.added-toast button{font-weight:650;min-height:44px}
+h1{font-weight:700}
+h2{font-weight:700}
+.checkout-summary h2,.tracking-recap h2{font-size:17px}
+.field span,.address-field>span{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.01em;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field-hint{font-size:12px;color:var(--faint,#78716c);margin:6px 0 0}
+.field-note{font-size:12.5px}
+.item-desc{font-size:14px;line-height:1.45}
+.item-name{font-size:15.5px;font-weight:650}
+.item-price{font-weight:700;font-size:15.5px}
+.badge{font-size:11.5px;font-weight:650}
+.tag{font-size:11.5px;font-weight:600}
+.total-grand{font-size:17px;font-weight:700}
+.cart-line-price{font-weight:650}
+.open-badge{font-weight:650}
+.caption{font-weight:650}
+@media(max-width:560px){
+  #checkoutView h1,#trackingView h1{font-size:22px}
+  .menu-section>h2{font-size:18px}
+}
