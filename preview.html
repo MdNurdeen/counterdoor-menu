@@ -80,8 +80,8 @@
    only this stylesheet and preview labelling differ.
 
    Design language: a printed-menu feel done properly — v1.15.0 palette on a stone ground,
-   charcoal ink, forest green reserved for "tap this", serif display for
-   the restaurant name and section heads, one spacing rhythm (4/8/12/16/
+   charcoal ink, forest green reserved for "tap this", modern sans-serif
+   everywhere (Noor, Dec 17 2026: non-serif looks more professional), one spacing rhythm (4/8/12/16/
    24/32), one type scale (12/13/14/15.5/17/22/28), one radius set
    (inputs 10, cards 14, sheets 18, pills 999), hairlines instead of
    boxes-within-boxes. No webfonts: system stacks only, for speed. */
@@ -117,7 +117,6 @@
   --mark-bg:#fef08a; --disabled-bg:#78716c;
   --toast-bg:#1c1917; --toast-ink:#ffffff;
   --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --font-display:Georgia,"Iowan Old Style","Times New Roman",serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -166,7 +165,7 @@ mark{background:var(--mark-bg);color:inherit;border-radius:2px;padding:0 1px}
   width:32px;height:32px;flex:none;border-radius:9px;
   background:var(--green);color:#fff;display:grid;place-items:center;
 }
-.brand-name{font-family:var(--font-display);font-size:17px;font-weight:700;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-name{font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .header-nav{display:flex;gap:4px;margin-left:auto}
 .header-nav a{
   color:var(--ink-2);text-decoration:none;font-size:14px;font-weight:550;
@@ -202,7 +201,7 @@ mark{background:var(--mark-bg);color:inherit;border-radius:2px;padding:0 1px}
 @media (min-width:768px){.hero{margin-left:0;margin-right:0}.hero img{border-radius:var(--r-sheet)}}
 .restaurant-head{padding:20px 0 4px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
 .restaurant-title-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.restaurant-head h1{font-family:var(--font-display);font-size:clamp(28px,6vw,38px);line-height:1.08;font-weight:700}
+.restaurant-head h1{font-size:clamp(26px,5.5vw,34px);line-height:1.12;font-weight:700;letter-spacing:-.02em}
 .open-badge{
   display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;
   color:var(--ok-ink);background:var(--ok-bg);border-radius:999px;padding:4px 10px;
@@ -276,7 +275,7 @@ mark{background:var(--mark-bg);color:inherit;border-radius:2px;padding:0 1px}
 /* ---------- menu ---------- */
 .menu-section{padding-top:28px;scroll-margin-top:calc(var(--header-h) + 56px)}
 .menu-section > h2{
-  font-family:var(--font-display);font-size:22px;font-weight:700;
+  font-size:21px;font-weight:700;letter-spacing:-.015em;
   padding-bottom:10px;border-bottom:2px solid var(--ink);
   margin-bottom:4px;
 }
@@ -365,7 +364,7 @@ mark{background:var(--mark-bg);color:inherit;border-radius:2px;padding:0 1px}
 }
 .chip-btn:active{border-color:var(--green-text);color:var(--green-text)}
 .info-block{margin-top:40px;padding:24px 0 36px;border-top:2px solid var(--ink)}
-.info-block h2{font-family:var(--font-display);font-size:20px;margin-bottom:12px}
+.info-block h2{font-size:19px;font-weight:700;letter-spacing:-.015em;margin-bottom:12px}
 .info-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;color:var(--ink-2);font-size:14px}
 .info-list li:empty{display:none}
 .info-actions{display:flex;align-items:center;gap:18px;margin-top:18px;flex-wrap:wrap}
@@ -427,7 +426,7 @@ mark{background:var(--mark-bg);color:inherit;border-radius:2px;padding:0 1px}
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:16px 20px 12px;border-bottom:1px solid var(--line);
 }
-.drawer-head h2,.modal-head h2{font-family:var(--font-display);font-size:20px}
+.drawer-head h2,.modal-head h2{font-size:19px;font-weight:700;letter-spacing:-.015em}
 .drawer-body{flex:1;overflow-y:auto;padding:8px 20px 20px;overscroll-behavior:contain}
 .drawer-foot{padding:14px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper)}
 .cart-empty{margin-top:28px;border:0;background:transparent;color:var(--ink-3)}
@@ -552,7 +551,7 @@ mark{background:var(--mark-bg);color:inherit;border-radius:2px;padding:0 1px}
 .checkout-view,.tracking-view{padding-top:18px;padding-bottom:110px}
 .back-link{padding-left:0}
 .checkout-view > h1,.tracking-view > h1{
-  font-family:var(--font-display);font-size:clamp(26px,6vw,34px);font-weight:700;margin:4px 0 20px;
+  font-size:clamp(24px,5.5vw,30px);font-weight:700;letter-spacing:-.02em;margin:4px 0 20px;
 }
 .checkout-grid{display:grid;gap:16px}
 @media (min-width:920px){
@@ -575,7 +574,7 @@ fieldset.panel legend + *{clear:both}
   width:26px;height:26px;flex:none;border-radius:50%;background:var(--green);
   color:#fff;font-size:13.5px;font-weight:700;display:inline-grid;place-items:center;
 }
-.checkout-summary h2{font-family:var(--font-display);font-size:19px;margin-bottom:6px}
+.checkout-summary h2{font-size:18px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
 .choice-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .choice{
   display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;
@@ -655,7 +654,7 @@ fieldset.panel legend + *{clear:both}
 /* ---------- tracking ---------- */
 .tracking-view > .muted{margin:-12px 0 18px;font-size:14px}
 .tracking-recap{margin-bottom:16px}
-.tracking-recap h2{font-family:var(--font-display);font-size:18px;margin-bottom:8px}
+.tracking-recap h2{font-size:17px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
 .timeline{list-style:none;margin:0 0 16px;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sheet)}
 .timeline li{
   position:relative;padding:0 0 22px 34px;color:var(--ink-3);font-weight:550;font-size:15px;
@@ -678,7 +677,7 @@ fieldset.panel legend + *{clear:both}
 .tracking-actions .btn{width:100%}
 .tracking-status{margin:2px 0}
 #ratingPanel{margin-top:16px}
-#ratingPanel h2{font-family:var(--font-display);font-size:19px;margin-bottom:10px}
+#ratingPanel h2{font-size:18px;font-weight:700;letter-spacing:-.01em;margin-bottom:10px}
 .stars{display:flex;gap:4px}
 .star-btn{
   width:48px;height:48px;border:0;background:transparent;font-size:30px;line-height:1;
