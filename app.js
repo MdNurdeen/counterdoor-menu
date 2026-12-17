@@ -29,34 +29,34 @@ const RESTAURANT = {
 
 const MENU = [
   { id: "deals", title: "Deals", note: "Save when you order direct.", items: [
-    { id: "family", image: "images/family.jpg", name: "Family Dinner for Four", desc: "Butter chicken, chana masala, four naan, basmati rice, and four drinks.", priceCents: 5499, badge: "Deal", options: spiceOptions() },
-    { id: "lunch", image: "images/lunch.jpg", name: "Lunch Special", desc: "Any curry, rice, and naan. Weekdays until 3 p.m.", priceCents: 1299, badge: "Deal", options: spiceOptions() },
+    { id: "family", tags:["Spicy option"], image: "images/family.jpg", name: "Family Dinner for Four", desc: "Butter chicken, chana masala, four naan, basmati rice, and four drinks.", priceCents: 5499, badge: "Deal", meta: "Serves 4 · $13.75 per person", options: spiceOptions() },
+    { id: "lunch", tags:["Spicy option"], image: "images/lunch.jpg", name: "Lunch Special", desc: "Any curry, rice, and naan. Weekdays until 3 p.m.", priceCents: 1299, badge: "Deal", meta: "Curry + rice + naan in one price", options: spiceOptions() },
   ]},
   { id: "rec", title: "Recommended", note: "Most ordered at Punjabi Kitchen.", items: [
-    { id: "butter-chicken", image: "images/butter-chicken.jpg", name: "Butter Chicken", desc: "Tandoor-roasted chicken simmered in tomato and butter sauce.", priceCents: 1899, badge: "Most ordered", options: spiceOptions() },
-    { id: "garlic-naan", image: "images/garlic-naan.jpg", name: "Garlic Naan", desc: "Fresh from the tandoor, brushed with garlic butter.", priceCents: 449, options: [] },
-    { id: "biryani", image: "images/biryani.jpg", name: "Chicken Biryani", desc: "Layered basmati rice, saffron, crispy onions, raita on the side.", priceCents: 1749, options: spiceOptions() },
+    { id: "butter-chicken", tags:["Spicy option"], image: "images/butter-chicken.jpg", name: "Butter Chicken", desc: "Tandoor-roasted chicken simmered in tomato and butter sauce.", priceCents: 1899, badge: "Most ordered", options: spiceOptions() },
+    { id: "garlic-naan", tags:["Vegetarian"], image: "images/garlic-naan.jpg", name: "Garlic Naan", desc: "Fresh from the tandoor, brushed with garlic butter.", priceCents: 449, options: [] },
+    { id: "biryani", tags:["Spicy option"], image: "images/biryani.jpg", name: "Chicken Biryani", desc: "Layered basmati rice, saffron, crispy onions, raita on the side.", priceCents: 1749, options: spiceOptions() },
   ]},
   { id: "mains", title: "Mains", items: [
-    { id: "tikka", image: "images/tikka.jpg", name: "Chicken Tikka Masala", desc: "Charred chicken in a spiced tomato-cream sauce.", priceCents: 1849, options: spiceOptions() },
-    { id: "palak", image: "images/palak.jpg", name: "Palak Paneer", desc: "Spinach curry with house-made paneer. Vegetarian.", priceCents: 1649, options: spiceOptions() },
-    { id: "chana", image: "images/chana.jpg", name: "Chana Masala", desc: "Chickpeas in a tangy tomato and onion masala. Vegan.", priceCents: 1549, options: spiceOptions() },
-    { id: "lamb", image: "images/lamb.jpg", name: "Lamb Rogan Josh", desc: "Slow-cooked lamb in a rich Kashmiri chilli sauce.", priceCents: 2149, soldOut: true, options: spiceOptions() },
+    { id: "tikka", tags:["Spicy option"], image: "images/tikka.jpg", name: "Chicken Tikka Masala", desc: "Charred chicken in a spiced tomato-cream sauce.", priceCents: 1849, options: spiceOptions() },
+    { id: "palak", tags:["Vegetarian","Spicy option"], image: "images/palak.jpg", name: "Palak Paneer", desc: "Spinach curry with house-made paneer. Vegetarian.", priceCents: 1649, options: spiceOptions() },
+    { id: "chana", tags:["Vegan","Spicy option"], image: "images/chana.jpg", name: "Chana Masala", desc: "Chickpeas in a tangy tomato and onion masala. Vegan.", priceCents: 1549, options: spiceOptions() },
+    { id: "lamb", tags:["Spicy"], image: "images/lamb.jpg", name: "Lamb Rogan Josh", desc: "Slow-cooked lamb in a rich Kashmiri chilli sauce.", priceCents: 2149, soldOut: true, options: spiceOptions() },
   ]},
   { id: "breads", title: "Breads and Rice", items: [
-    { id: "plain-naan", image: "images/plain-naan.jpg", name: "Plain Naan", desc: "Soft tandoor flatbread.", priceCents: 349, options: [] },
-    { id: "rice", image: "images/rice.jpg", name: "Basmati Rice", desc: "Steamed long-grain basmati.", priceCents: 449, options: [] },
-    { id: "raita", image: "images/raita.jpg", name: "Raita", desc: "Cooling yogurt with cucumber and mint.", priceCents: 299, options: [] },
+    { id: "plain-naan", tags:["Vegan"], image: "images/plain-naan.jpg", name: "Plain Naan", desc: "Soft tandoor flatbread.", priceCents: 349, options: [] },
+    { id: "rice", tags:["Vegan"], image: "images/rice.jpg", name: "Basmati Rice", desc: "Steamed long-grain basmati.", priceCents: 449, options: [] },
+    { id: "raita", tags:["Vegetarian"], image: "images/raita.jpg", name: "Raita", desc: "Cooling yogurt with cucumber and mint.", priceCents: 299, options: [] },
   ]},
   { id: "drinks", title: "Drinks and Extras", items: [
-    { id: "mango-lassi", image: "images/mango-lassi.jpg", name: "Mango Lassi", desc: "Mango and yogurt, lightly sweetened.", priceCents: 549, upsell: true, options: [] },
+    { id: "mango-lassi", tags:["Vegetarian"], image: "images/mango-lassi.jpg", name: "Mango Lassi", desc: "Mango and yogurt, lightly sweetened.", priceCents: 549, upsell: true, options: [] },
     { id: "pop", image: "images/pop.jpg", name: "Canned Pop", desc: "Coke, Diet Coke, Sprite, or ginger ale.", priceCents: 199, upsell: true, options: [
       { id: "pop-choice", label: "Choose one", type: "single", required: true, choices: [
         { id: "coke", label: "Coke", priceCents: 0 }, { id: "diet", label: "Diet Coke", priceCents: 0 },
         { id: "sprite", label: "Sprite", priceCents: 0 }, { id: "ginger", label: "Ginger ale", priceCents: 0 },
       ]},
     ]},
-    { id: "papad", image: "images/papad.jpg", name: "Papadum (2)", desc: "Crisp lentil wafers with tamarind chutney.", priceCents: 349, upsell: true, options: [] },
+    { id: "papad", tags:["Vegan"], image: "images/papad.jpg", name: "Papadum (2)", desc: "Crisp lentil wafers with tamarind chutney.", priceCents: 349, upsell: true, options: [] },
   ]},
 ];
 
@@ -89,16 +89,25 @@ const findItem = (id) => allItems().find((i) => i.id === id);
 
 /* ---------- menu rendering ---------- */
 function renderCategories() {
+  const short = { breads: "Breads", drinks: "Drinks", rec: "Recommended" };
   $("categoryNav").innerHTML = MENU.map((s, i) =>
-    `<a class="category-link${i === 0 ? " is-active" : ""}" href="#section-${s.id}" data-section="${s.id}"${i === 0 ? ' aria-current="true"' : ""}>${s.title}</a>`).join("");
+    `<a class="category-link${i === 0 ? " is-active" : ""}" href="#section-${s.id}" data-section="${s.id}"${i === 0 ? ' aria-current="true"' : ""}>${short[s.id] || s.title}</a>`).join("");
 }
 let sectionObserver = null;
 function setActiveSection(id) {
+  const nav = $("categoryNav");
   document.querySelectorAll(".category-link").forEach((link) => {
     const active = link.dataset.section === id;
     link.classList.toggle("is-active", active);
-    if (active) { link.setAttribute("aria-current", "true"); link.scrollIntoView({ block: "nearest", inline: "nearest" }); }
-    else link.removeAttribute("aria-current");
+    if (active) {
+      link.setAttribute("aria-current", "true");
+      /* Scroll ONLY the tab bar horizontally. scrollIntoView here could drag
+         the whole page vertically and made the bar feel unsteady (Noor). */
+      const left = link.offsetLeft, right = left + link.offsetWidth;
+      if (left < nav.scrollLeft + 12) nav.scrollTo({ left: Math.max(0, left - 12), behavior: "smooth" });
+      else if (right > nav.scrollLeft + nav.clientWidth - 12)
+        nav.scrollTo({ left: right - nav.clientWidth + 12, behavior: "smooth" });
+    } else link.removeAttribute("aria-current");
   });
 }
 function observeSections() {
@@ -110,22 +119,51 @@ function observeSections() {
   document.querySelectorAll(".menu-section").forEach((s) => sectionObserver.observe(s));
 }
 function announce(message) { const el = $("liveStatus"); if (el) el.textContent = message; }
+function highlight(text) {
+  const q = state.search.trim();
+  if (!q) return text;
+  const i = text.toLowerCase().indexOf(q.toLowerCase());
+  if (i < 0) return text;
+  return text.slice(0, i) + "<mark>" + text.slice(i, i + q.length) + "</mark>" + text.slice(i + q.length);
+}
+function itemQty(itemId) {
+  return state.cart.filter((l) => l.itemId === itemId).reduce((n, l) => n + l.qty, 0);
+}
+function addControl(item) {
+  if (item.soldOut) return `<button type="button" class="add-button" data-add="${item.id}" disabled aria-label="${item.name} is sold out"><span>Sold out</span></button>`;
+  if (!RESTAURANT.open) return `<button type="button" class="add-button" data-add="${item.id}" disabled aria-label="Restaurant is closed"><span>Closed</span></button>`;
+  const qty = itemQty(item.id);
+  if (qty > 0) return `<span class="row-stepper" role="group" aria-label="${item.name} quantity in cart">
+      <button type="button" data-row-dec="${item.id}" aria-label="Remove one ${item.name}">&minus;</button>
+      <span aria-live="polite">${qty}</span>
+      <button type="button" data-row-inc="${item.id}" aria-label="Add one more ${item.name}">+</button>
+    </span>`;
+  return `<button type="button" class="add-button" data-add="${item.id}" aria-label="Add ${item.name} to cart">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span>
+    </button>`;
+}
+function renderAddControls() {
+  document.querySelectorAll("[data-add-wrap]").forEach((wrap) => {
+    const item = findItem(wrap.dataset.addWrap);
+    if (item) wrap.innerHTML = addControl(item);
+  });
+}
 function itemCard(item) {
-
   const badge = item.soldOut
     ? `<span class="badge badge-soldout">Sold out</span>`
     : item.badge ? `<span class="badge${item.badge === "Deal" ? " badge-deal" : ""}">${item.badge}</span>` : "";
+  const tagHtml = (item.tags || []).map((t) =>
+    `<span class="tag${t === "Vegan" || t === "Vegetarian" ? " tag-veg" : ""}">${t}</span>`).join("");
   return `<article class="menu-item${item.soldOut ? " sold-out" : ""}" data-item="${item.id}">
     <div class="item-body">
-      <h3 class="item-name">${item.name} ${badge}</h3>
-      <p class="item-desc">${item.desc}</p>
+      <h3 class="item-name">${highlight(item.name)} ${badge}</h3>
+      <p class="item-desc">${highlight(item.desc)}</p>
+      ${item.meta ? `<p class="item-meta">${item.meta}</p>` : ""}
+      ${tagHtml ? `<p class="item-tags">${tagHtml}</p>` : ""}
       <span class="item-price">${money(item.priceCents)}</span>
     </div>
     <div class="item-photo"><img src="${item.image}" alt="${item.name}" loading="eager" decoding="async" width="640" height="480" onerror="this.onerror=null;this.src=this.src.split('?')[0]+'?retry=1'"></div>
-    <button type="button" class="add-button" data-add="${item.id}" ${item.soldOut ? "disabled" : ""}
-      aria-label="${item.soldOut ? item.name + " is sold out" : "Add " + item.name + " to cart"}">
-      ${item.soldOut ? "<span>Sold out</span>" : `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span>`}
-    </button>
+    <div class="add-wrap" data-add-wrap="${item.id}">${addControl(item)}</div>
   </article>`;
 }
 function renderMenu() {
@@ -133,13 +171,13 @@ function renderMenu() {
   let visible = 0;
   $("menuSections").innerHTML = MENU.map((section) => {
     const items = section.items.filter((i) =>
-      !q || (i.name + " " + i.desc).toLowerCase().includes(q));
+      !q || (i.name + " " + i.desc + " " + (i.tags || []).join(" ")).toLowerCase().includes(q));
     visible += items.length;
     if (!items.length) return "";
     return `<section class="menu-section" id="section-${section.id}">
       <h2>${section.title}</h2>
       ${section.note ? `<p class="section-note">${section.note}</p>` : ""}
-      <div class="menu-grid">${items.map(itemCard).join("")}</div>
+      <div class="menu-grid${section.id === "deals" && !q ? " deals-row" : ""}">${items.map(itemCard).join("")}</div>
     </section>`;
   }).join("");
   $("searchEmpty").hidden = visible > 0;
@@ -173,7 +211,7 @@ function renderCart() {
   $("cartCount").textContent = t.count;
   $("cartBar").hidden = t.count === 0 || state.view !== "menu";
   document.body.classList.toggle("has-cart-bar", t.count > 0 && state.view === "menu");
-  $("cartBarLabel").textContent = `View cart (${t.count})`;
+  $("cartBarLabel").textContent = `View cart · ${t.count} item${t.count === 1 ? "" : "s"}`;
   $("cartBarTotal").textContent = money(t.total);
   $("cartEmpty").hidden = t.count > 0;
   $("cartTotals").hidden = t.count === 0;
@@ -211,7 +249,13 @@ function renderCart() {
   $("minimumWarning").hidden = !belowMin;
   if (belowMin) $("minimumWarning").textContent =
     `Add ${money(RESTAURANT.minimumDeliveryCents - t.subtotal)} more to reach the ${money(RESTAURANT.minimumDeliveryCents)} delivery minimum. Pickup has no minimum.`;
-  $("checkoutButton").disabled = t.count === 0;
+  const prog = $("minimumProgress");
+  if (prog) {
+    prog.hidden = !belowMin;
+    if (belowMin) $("minimumProgressFill").style.width =
+      Math.min(100, Math.round(t.subtotal / RESTAURANT.minimumDeliveryCents * 100)) + "%";
+  }
+  if ($("stickyTotal")) $("stickyTotal").textContent = money(t.total);
   const checkoutWarn = $("checkoutMinimumWarning");
   if (checkoutWarn) {
     checkoutWarn.hidden = !belowMin;
@@ -225,7 +269,7 @@ function renderCart() {
   $("upsellBlock").hidden = t.count === 0 || upsells.length === 0;
   $("upsellItems").innerHTML = upsells.slice(0, 3).map((i) => {
     const added = i.id === state.justAddedUpsell;
-    return `<div class="upsell-item"><span>${i.name} <span class="muted">${money(i.priceCents)}</span></span>
+    return `<div class="upsell-item"><img class="upsell-thumb" src="${i.image}" alt="" width="44" height="44" loading="eager"><span class="upsell-name">${i.name} <span class="muted">${money(i.priceCents)}</span></span>
      <button type="button" class="btn ${added ? "btn-primary" : "btn-secondary"}" data-upsell="${i.id}" ${added ? "disabled" : ""}>${added ? "Added" : "Add"}</button></div>`;
   }).join("");
 
@@ -238,6 +282,7 @@ function renderCart() {
   $("sumTip").textContent = money(t.tip);
   $("sumTotal").textContent = money(t.total);
   updatePlaceOrderButton();
+  renderAddControls();
 }
 
 /* ---------- item modal ---------- */
@@ -249,7 +294,7 @@ function closeItemModal() {
 }
 function openItem(item) {
   if (item.soldOut) return;
-  if (!item.options || item.options.length === 0) { addLine(item, 1, "", item.priceCents); flashAdded(item.id); return; }
+  if (!item.options || item.options.length === 0) { addLine(item, 1, "", item.priceCents); return; }
   modalItem = item; modalQty = 1;
   $("itemModalTitle").textContent = item.name;
   $("qtyValue").textContent = "1";
@@ -334,8 +379,8 @@ function setFulfilment(value) {
   $("deliveryPanel").hidden = value !== "delivery";
   $("tipPanel").hidden = value !== "delivery";
   $("timePromise").textContent = value === "delivery"
-    ? `Delivery in ${RESTAURANT.deliveryMinutes[0]}–${RESTAURANT.deliveryMinutes[1]} min · Pickup in ${RESTAURANT.pickupMinutes} min`
-    : `Pickup in ${RESTAURANT.pickupMinutes} min · Delivery in ${RESTAURANT.deliveryMinutes[0]}–${RESTAURANT.deliveryMinutes[1]} min`;
+    ? `Delivery ${RESTAURANT.deliveryMinutes[0]}–${RESTAURANT.deliveryMinutes[1]} min · Pickup ${RESTAURANT.pickupMinutes} min`
+    : `Delivery ${RESTAURANT.deliveryMinutes[0]}–${RESTAURANT.deliveryMinutes[1]} min · Pickup ${RESTAURANT.pickupMinutes} min`;
   renderCart();
 }
 
@@ -380,10 +425,13 @@ function updatePlaceOrderButton() {
   const t = cartTotals();
   const belowMin = state.fulfilment === "delivery" && t.subtotal > 0 &&
     t.subtotal < RESTAURANT.minimumDeliveryCents;
-  btn.disabled = !state.phoneVerified || t.count === 0 || belowMin;
+  btn.disabled = false; /* never a dead button: click explains what is missing */
+  btn.classList.toggle("is-blocked", !state.phoneVerified || t.count === 0 || belowMin);
   btn.textContent = !state.phoneVerified ? "Verify phone to continue"
     : belowMin ? `Add ${money(RESTAURANT.minimumDeliveryCents - t.subtotal)} for delivery minimum`
     : "Place test order — no payment taken";
+  const sticky = $("stickyPlaceButton");
+  if (sticky) { sticky.textContent = btn.textContent; sticky.classList.toggle("is-blocked", btn.classList.contains("is-blocked")); }
   $("placeOrderNote").textContent = state.phoneVerified
     ? "Test mode: placing this order takes no payment and sends nothing to the restaurant."
     : "Use the temporary test code above to unlock the test order flow.";
@@ -426,6 +474,7 @@ function renderOrderAgain() {
     };
     $("notYouButton").onclick = () => {
       localStorage.removeItem("counterdoor-last-order");
+      localStorage.removeItem("counterdoor-details");
       $("orderAgain").hidden = true;
     };
   } catch (e) { /* remembered device is optional; menu still works */ }
@@ -435,6 +484,19 @@ function renderOrderAgain() {
 document.addEventListener("click", (e) => {
   const add = e.target.closest("[data-add]");
   if (add) { openItem(findItem(add.dataset.add)); return; }
+  const rowInc = e.target.closest("[data-row-inc]"), rowDec = e.target.closest("[data-row-dec]");
+  if (rowInc) {
+    const item = findItem(rowInc.dataset.rowInc);
+    if (item.options && item.options.length) openItem(item);
+    else addLine(item, 1, "", item.priceCents);
+    return;
+  }
+  if (rowDec) {
+    const lines = state.cart.filter((l) => l.itemId === rowDec.dataset.rowDec);
+    const line = lines[lines.length - 1];
+    if (line) { line.qty -= 1; if (line.qty <= 0) state.cart = state.cart.filter((l) => l !== line); renderCart(); }
+    return;
+  }
   const card = e.target.closest(".menu-item");
   if (card && !e.target.closest("button")) { openItem(findItem(card.dataset.item)); return; }
   const upsell = e.target.closest("[data-upsell]");
@@ -464,7 +526,7 @@ document.addEventListener("click", (e) => {
   const tip = e.target.closest("[data-tip]");
   if (tip) {
     state.tipPercent = Number(tip.dataset.tip);
-    document.querySelectorAll("[data-tip]").forEach((b) => b.classList.toggle("is-active", b === tip));
+    document.querySelectorAll("[data-tip]").forEach((b) => { b.classList.toggle("is-active", b === tip); b.setAttribute("aria-pressed", String(b === tip)); });
     renderCart(); return;
   }
   const star = e.target.closest("[data-star]");
@@ -474,6 +536,9 @@ $("searchInput").addEventListener("input", (e) => { state.search = e.target.valu
 function clearSearch() { state.search = ""; $("searchInput").value = ""; renderMenu(); $("searchInput").focus(); }
 $("searchClear").addEventListener("click", clearSearch);
 $("clearSearchButton").addEventListener("click", clearSearch);
+document.querySelectorAll("[data-suggest]").forEach((b) => b.addEventListener("click", () => {
+  state.search = b.dataset.suggest; $("searchInput").value = state.search; renderMenu();
+}));
 $("browseMenuButton").addEventListener("click", () => { closeDrawer(); showView("menu"); });
 document.querySelectorAll("[data-nav]").forEach((link) => link.addEventListener("click", (e) => {
   e.preventDefault();
@@ -507,7 +572,10 @@ $("addToCartButton").addEventListener("click", () => {
   closeItemModal();
   openDrawer();
 });
-$("checkoutButton").addEventListener("click", () => { closeDrawer(); showView("checkout"); renderCart(); });
+$("checkoutButton").addEventListener("click", () => {
+  if (cartTotals().count === 0) { announce("Your cart is empty. Add something from the menu first."); $("browseMenuButton").focus(); return; }
+  closeDrawer(); showView("checkout"); renderCart();
+});
 $("backToMenu").addEventListener("click", () => showView("menu"));
 document.querySelectorAll('input[name="fulfilment"]').forEach((r) =>
   r.addEventListener("change", () => setFulfilment(r.value)));
@@ -523,18 +591,68 @@ $("whenSelect").addEventListener("change", (e) => {
 });
 $("sendCodeButton").addEventListener("click", sendCode);
 let trackingStep = 0;
-$("placeOrderButton").addEventListener("click", () => {
-  if (!state.phoneVerified) { $("phoneInput").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-  if (!$("nameInput").value.trim()) {
-    $("placeOrderNote").textContent = "Add your name so the restaurant knows whose order it is.";
-    $("nameInput").focus(); return;
+function setFieldError(input, errorEl, message) {
+  input.setAttribute("aria-invalid", message ? "true" : "false");
+  if (errorEl) { errorEl.hidden = !message; errorEl.textContent = message || ""; }
+  return !message;
+}
+function validateCheckout() {
+  let ok = true, firstBad = null;
+  const check = (input, errorEl, message) => {
+    if (!setFieldError(input, errorEl, message)) { ok = false; if (!firstBad) firstBad = input; }
+  };
+  check($("nameInput"), $("detailsError"), $("nameInput").value.trim() ? "" : "Add your name so the restaurant knows whose order it is.");
+  if (state.fulfilment === "delivery") {
+    check($("addressInput"), $("addressError"), $("addressInput").value.trim() ? "" : "Add your delivery address, or switch to pickup.");
+    const postal = $("postalInput").value.trim();
+    if (ok && postal && !/^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/.test(postal))
+      check($("postalInput"), $("addressError"), "That postal code does not look right. Example: B3K 1A1.");
+    else $("postalInput").removeAttribute("aria-invalid");
   }
-  if (state.fulfilment === "delivery" && !$("addressInput").value.trim()) {
-    $("placeOrderNote").textContent = "Add your delivery address, or switch to pickup.";
-    $("addressInput").focus(); return;
+  if ($("whenSelect").value === "scheduled") {
+    const v = $("scheduleInput").value;
+    const when = v ? new Date(v) : null;
+    if (!when || when < new Date() || when > new Date(Date.now() + RESTAURANT.scheduleMaxDays * 864e5))
+      check($("scheduleInput"), $("detailsError"), `Pick a time within the next ${RESTAURANT.scheduleMaxDays} days.`);
+  }
+  if (firstBad) { firstBad.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => firstBad.focus({ preventScroll: true }), 350); }
+  return ok;
+}
+["nameInput","addressInput","postalInput","scheduleInput"].forEach((id) =>
+  $(id).addEventListener("input", () => $(id).removeAttribute("aria-invalid")));
+$("phoneInput").addEventListener("blur", () => {
+  const digits = $("phoneInput").value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  if (digits.length === 10)
+    $("phoneInput").value = `(${digits.slice(0,3)}) ${digits.slice(3,6)}-${digits.slice(6)}`;
+});
+$("placeOrderButton").addEventListener("click", () => {
+  if (cartTotals().count === 0) { $("placeOrderNote").textContent = "Your cart is empty — add something from the menu first."; return; }
+  if (state.fulfilment === "delivery" && cartTotals().subtotal < RESTAURANT.minimumDeliveryCents) {
+    $("placeOrderNote").textContent = `Delivery minimum is ${money(RESTAURANT.minimumDeliveryCents)} — add ${money(RESTAURANT.minimumDeliveryCents - cartTotals().subtotal)} more, or switch to pickup.`;
+    openDrawer(); return;
+  }
+  if (!state.phoneVerified) {
+    $("placeOrderNote").textContent = "Verify your phone number first — use the temporary test code above.";
+    $("phoneInput").scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => $("phoneInput").focus({ preventScroll: true }), 350);
+    return;
+  }
+  if (!validateCardIfUsed()) {
+    $("placeOrderNote").textContent = "Check the card details, or clear them to use a wallet.";
+    $("cardNumberInput").scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  if (!validateCheckout()) {
+    $("placeOrderNote").textContent = "Check the highlighted fields above.";
+    return;
   }
   const t = cartTotals();
   try {
+    localStorage.setItem("counterdoor-details", JSON.stringify({
+      name: $("nameInput").value.trim(), phone: $("phoneInput").value.trim(),
+      address: $("addressInput").value.trim(), unit: $("unitInput").value.trim(),
+      postal: $("postalInput").value.trim(),
+    }));
     localStorage.setItem("counterdoor-last-order", JSON.stringify({
       summary: state.cart.map((l) => `${l.name}${l.detail ? " (" + l.detail + ")" : ""}`).join(", ") +
         ` · ${money(t.subtotal)} · Ordered today`,
@@ -545,6 +663,11 @@ $("placeOrderButton").addEventListener("click", () => {
   $("trackingMeta").textContent =
     `Test order — no payment taken · ${state.fulfilment === "delivery" ? "Delivery" : "Pickup"} · Total ${money(t.total)}`;
   $("trackingStatus").textContent = "";
+  const recap = $("trackingRecap");
+  recap.hidden = false;
+  recap.innerHTML = "<h2>Order summary</h2>" + state.cart.map((l) =>
+    `<div class="total-row"><span>${l.qty} &times; ${l.name}${l.detail ? " (" + l.detail + ")" : ""}</span><span>${money(l.unitCents * l.qty)}</span></div>`).join("") +
+    `<div class="total-row total-grand"><span>Total</span><span>${money(t.total)}</span></div>`;
   $("simulateStepButton").hidden = false;
   renderTracking(trackingStep);
   showView("tracking");
@@ -575,6 +698,198 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { if (!$("itemBackdrop").hidden) closeItemModal(); else closeDrawer(); }
 });
 
+/* ---------- smart address autocomplete ----------
+   Photon (OpenStreetMap data, no API key), debounced, Halifax-biased.
+   Production at scale may need paid geocoding (Google/Mapbox) — Photon is
+   a free community service with fair-use limits, so we debounce, cache,
+   cap results, and never call it per keystroke. Manual typing always works. */
+const HALIFAX = { lat: 44.6488, lon: -63.5752 };
+let addressTimer = null, addressAbort = null, addressCache = {}, addressActive = -1, addressResults = [];
+function addressLabel(p) {
+  const street = [p.housenumber, p.street || p.name].filter(Boolean).join(" ");
+  return [street, p.city || p.town || p.village, p.state, p.postcode].filter(Boolean).join(", ");
+}
+function closeSuggestions() {
+  $("addressSuggestions").hidden = true;
+  $("addressInput").setAttribute("aria-expanded", "false");
+  $("addressInput").removeAttribute("aria-activedescendant");
+  addressActive = -1;
+}
+function showSuggestions(features) {
+  addressResults = features;
+  const list = $("addressSuggestions");
+  if (!features.length) { closeSuggestions(); return; }
+  list.innerHTML = features.map((f, i) =>
+    `<li role="option" id="addr-opt-${i}" data-addr="${i}" aria-selected="false">${addressLabel(f.properties)}</li>`).join("");
+  list.hidden = false;
+  $("addressInput").setAttribute("aria-expanded", "true");
+  addressActive = -1;
+}
+function pickSuggestion(i) {
+  const f = addressResults[i]; if (!f) return;
+  const p = f.properties;
+  $("addressInput").value = [p.housenumber, p.street || p.name].filter(Boolean).join(" ") || addressLabel(p);
+  if (p.postcode) $("postalInput").value = p.postcode;
+  $("addressInput").removeAttribute("aria-invalid");
+  $("addressStatus").textContent = p.city ? `${p.city}${p.postcode ? " · " + p.postcode : ""}` : "";
+  closeSuggestions();
+  $("unitInput").focus();
+}
+async function fetchSuggestions(q) {
+  if (addressCache[q]) { showSuggestions(addressCache[q]); return; }
+  if (addressAbort) addressAbort.abort();
+  addressAbort = new AbortController();
+  try {
+    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${HALIFAX.lat}&lon=${HALIFAX.lon}&limit=6&lang=en`;
+    const res = await fetch(url, { signal: addressAbort.signal });
+    if (!res.ok) throw new Error("geocode " + res.status);
+    const data = await res.json();
+    let features = (data.features || []).filter((f) => f.properties && (f.properties.street || f.properties.name));
+    // Prefer Nova Scotia / Canada results, keep others after.
+    features.sort((a, b) => {
+      const score = (f) => (f.properties.state === "Nova Scotia" ? 0 : f.properties.country === "Canada" ? 1 : 2);
+      return score(a) - score(b);
+    });
+    features = features.slice(0, 5);
+    addressCache[q] = features;
+    $("addressStatus").textContent = features.length ? "" : "No matches — keep typing or enter it manually.";
+    showSuggestions(features);
+  } catch (err) {
+    if (err.name === "AbortError") return;
+    closeSuggestions();
+    $("addressStatus").textContent = "Suggestions unavailable right now — type your address manually.";
+  }
+}
+$("addressInput").addEventListener("input", (e) => {
+  const q = e.target.value.trim();
+  clearTimeout(addressTimer);
+  if (q.length < 3) { closeSuggestions(); return; }
+  addressTimer = setTimeout(() => fetchSuggestions(q), 350);
+});
+$("addressInput").addEventListener("keydown", (e) => {
+  const list = $("addressSuggestions");
+  if (list.hidden) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    addressActive = e.key === "ArrowDown"
+      ? Math.min(addressResults.length - 1, addressActive + 1)
+      : Math.max(0, addressActive - 1);
+    [...list.children].forEach((li, i) => {
+      li.classList.toggle("is-active", i === addressActive);
+      li.setAttribute("aria-selected", String(i === addressActive));
+    });
+    $("addressInput").setAttribute("aria-activedescendant", "addr-opt-" + addressActive);
+  } else if (e.key === "Enter" && addressActive >= 0) {
+    e.preventDefault(); pickSuggestion(addressActive);
+  } else if (e.key === "Escape") closeSuggestions();
+});
+$("addressSuggestions").addEventListener("click", (e) => {
+  const li = e.target.closest("[data-addr]");
+  if (li) pickSuggestion(Number(li.dataset.addr));
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".address-wrap")) closeSuggestions();
+});
+$("useLocationButton").addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    $("addressStatus").textContent = "Location is not available on this device — type your address.";
+    return;
+  }
+  $("addressStatus").textContent = "Finding your location…";
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    try {
+      const { latitude, longitude } = pos.coords;
+      const res = await fetch(`https://photon.komoot.io/reverse?lat=${latitude}&lon=${longitude}&lang=en`);
+      if (!res.ok) throw new Error("reverse " + res.status);
+      const data = await res.json();
+      const f = (data.features || [])[0];
+      if (!f) throw new Error("no result");
+      addressResults = [f]; pickSuggestion(0);
+      $("addressStatus").textContent = "Location added — check the address is right.";
+    } catch (err) {
+      $("addressStatus").textContent = "Could not turn your location into an address — type it manually.";
+    }
+  }, () => {
+    $("addressStatus").textContent = "Location permission was not given — type your address manually.";
+  }, { timeout: 10000, maximumAge: 60000 });
+});
+
+/* Focus trap: Tab stays inside the open modal / drawer. */
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  const container = !$("itemBackdrop").hidden ? $("itemModal")
+    : $("cartDrawer").classList.contains("is-open") ? $("cartDrawer") : null;
+  if (!container) return;
+  const focusables = [...container.querySelectorAll(
+    'button:not([disabled]), input:not([disabled]), select, a[href], [tabindex]:not([tabindex="-1"])')]
+    .filter((el) => el.offsetParent !== null || el === document.activeElement);
+  if (!focusables.length) return;
+  const first = focusables[0], last = focusables[focusables.length - 1];
+  if (e.shiftKey && (document.activeElement === first || document.activeElement === container)) {
+    e.preventDefault(); last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault(); first.focus();
+  }
+});
+$("stickyPlaceButton").addEventListener("click", () => {
+  const btn = $("placeOrderButton");
+  if (!btn.classList.contains("is-blocked")) { btn.click(); return; }
+  if (!state.phoneVerified) {
+    $("phoneInput").scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => $("phoneInput").focus({ preventScroll: true }), 350);
+  } else { openDrawer(); }
+});
+$("editCartButton").addEventListener("click", openDrawer);
+function walletPay(name) {
+  const note = $("paymentNote");
+  if (cartTotals().count === 0) { note.textContent = "Your cart is empty — add something from the menu first."; return; }
+  if (!state.phoneVerified) {
+    note.textContent = `Verify your phone number first, then ${name} can complete the order.`;
+    $("phoneInput").scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => $("phoneInput").focus({ preventScroll: true }), 350);
+    return;
+  }
+  /* Real wallets need Stripe + domain verification. Test build: clear
+     inline feedback and the test order path — never a fake charge. */
+  note.textContent = `Test mode — ${name} connects with Stripe setup, no payment taken. Placing your test order.`;
+  setTimeout(() => $("placeOrderButton").click(), 450);
+}
+$("applePayButton").addEventListener("click", () => walletPay("Apple Pay"));
+$("googlePayButton").addEventListener("click", () => walletPay("Google Pay"));
+/* Show the device's own wallet first; both stay available. */
+(function orderWallets() {
+  const ua = navigator.userAgent || "";
+  const apple = /iPhone|iPad|iPod|Macintosh/.test(ua);
+  const wrap = $("walletButtons");
+  if (!apple && wrap) wrap.appendChild($("applePayButton")); // Google Pay first elsewhere
+})();
+/* Card format validation only (test). Production: Stripe Elements hosts
+   these fields; numbers never enter our code, storage, or logs. */
+function validateCardIfUsed() {
+  const num = $("cardNumberInput").value.replace(/\D/g, "");
+  const exp = $("cardExpiryInput").value.replace(/\D/g, "");
+  const cvc = $("cardCvcInput").value.replace(/\D/g, "");
+  if (!num && !exp && !cvc) { $("cardError").hidden = true; return true; }
+  let msg = "";
+  if (num.length < 15 || num.length > 19) msg = "Enter the full card number.";
+  else if (exp.length !== 4 || Number(exp.slice(0,2)) < 1 || Number(exp.slice(0,2)) > 12) msg = "Enter expiry as MM / YY.";
+  else if (cvc.length < 3) msg = "Enter the 3-digit CVC.";
+  $("cardError").hidden = !msg;
+  $("cardError").textContent = msg;
+  return !msg;
+}
+$("cardNumberInput").addEventListener("input", (e) => {
+  const digits = e.target.value.replace(/\D/g, "").slice(0, 19);
+  e.target.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+});
+$("cardExpiryInput").addEventListener("input", (e) => {
+  const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
+  e.target.value = digits.length > 2 ? digits.slice(0,2) + " / " + digits.slice(2) : digits;
+});
+["cardNumberInput","cardExpiryInput","cardCvcInput"].forEach((id) =>
+  $(id).addEventListener("blur", validateCardIfUsed));
+$("printReceiptButton").addEventListener("click", () => window.print());
+
 /* ---------- init ---------- */
 function init() {
   $("restaurantName").textContent = RESTAURANT.name;
@@ -582,13 +897,20 @@ function init() {
   $("restaurantMeta").textContent = `${RESTAURANT.cuisine} · ${RESTAURANT.city}`;
   $("statusText").textContent = RESTAURANT.open ? "Open now" : "Closed";
   $("statusDot").classList.toggle("closed", !RESTAURANT.open);
+  $("openBadge").classList.toggle("is-closed", !RESTAURANT.open);
   $("timePromise").textContent =
-    `Pickup in ${RESTAURANT.pickupMinutes} min · Delivery in ${RESTAURANT.deliveryMinutes[0]}–${RESTAURANT.deliveryMinutes[1]} min`;
+    `Delivery ${RESTAURANT.deliveryMinutes[0]}–${RESTAURANT.deliveryMinutes[1]} min · Pickup ${RESTAURANT.pickupMinutes} min`;
   $("minimumNote").textContent = `Minimum delivery order ${money(RESTAURANT.minimumDeliveryCents)}.`;
   renderCategories();
   renderMenu();
   renderCart();
   renderOrderAgain();
+  try {
+    const d = JSON.parse(localStorage.getItem("counterdoor-details") || "null");
+    if (d) { $("nameInput").value = d.name || ""; $("phoneInput").value = d.phone || "";
+      $("addressInput").value = d.address || ""; $("unitInput").value = d.unit || "";
+      $("postalInput").value = d.postal || ""; }
+  } catch (e) { /* saved details are optional */ }
   renderTracking(0);
   renderStars(0);
   $("cartDrawer").inert = true;

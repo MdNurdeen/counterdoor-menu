@@ -629,3 +629,171 @@ body.no-scroll{overflow:hidden}
 
 .test-note{background:#fdf6e9;border:1px solid #f3e2bd;color:#7c4a00;border-radius:9px;padding:10px 12px;font-size:13.5px;margin:12px 0 0}
 .item-photo{background:#f5f5f4}
+
+/* Iteration 4 round 1 (Dec 16, 2026) — steady tab bar, compact head,
+   sticky checkout summary, minimum progress. */
+html{overscroll-behavior-y:contain}
+body{overscroll-behavior-y:contain}
+.skip-link{position:absolute;left:-9999px;top:0;background:#14532d;color:#fff;padding:10px 16px;z-index:80;border-radius:0 0 10px 0;font-weight:650}
+.skip-link:focus{left:0}
+/* Category bar: solid sticky, horizontal-only touch, no rubber-band.
+   Vertical thumb drag scrolls the page, never stretches the bar. */
+.category-nav{
+  position:sticky;top:54px;z-index:35;height:45px;align-items:stretch;
+  overflow-x:auto;overflow-y:hidden;
+  touch-action:pan-x;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  background:#fafaf9;transform:translateZ(0);
+}
+.category-link{
+  display:inline-flex;align-items:center;touch-action:pan-x;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  white-space:nowrap;flex:none;
+}
+.site-header{transform:translateZ(0)}
+.menu-section{scroll-margin-top:108px}
+/* Compact restaurant head: name+open badge one line, meta one compact row */
+.hero img{height:160px}
+@media(max-width:560px){.hero{margin-top:10px}.hero img{height:104px}}
+.restaurant-head{padding:12px 0 10px;gap:10px 18px;align-items:center}
+.restaurant-info{min-width:0}
+.restaurant-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.restaurant-title-row h1{margin:0;font-size:24px;line-height:1.15}
+.open-badge{display:inline-flex;align-items:center;gap:6px;background:#f0fdf4;color:#14532d;border:1px solid #bbf7d0;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.open-badge .status-dot{width:7px;height:7px}
+.restaurant-meta-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+@media(max-width:560px){
+  .restaurant-title-row h1{font-size:22px}
+  .restaurant-meta-line{font-size:13px;row-gap:1px}
+  .fulfilment-toggle{width:100%}
+  .toggle-btn{min-height:40px}
+}
+.search-row{margin-bottom:4px}
+/* Minimum progress */
+.minimum-progress{margin:12px 0 0}
+.minimum-progress-track{height:6px;border-radius:999px;background:#e7e5e4;overflow:hidden}
+.minimum-progress-fill{height:100%;background:#166534;border-radius:999px;transition:width .25s ease}
+.minimum-progress + .warning-note{margin-top:8px}
+/* Checkout sticky summary bar (phone/tablet): total always visible */
+.checkout-sticky-bar{display:none}
+@media(max-width:899px){
+  .checkout-view{padding-bottom:96px}
+  .checkout-sticky-bar{
+    display:flex;align-items:center;gap:14px;
+    position:fixed;left:0;right:0;bottom:0;z-index:44;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:#fff;border-top:1px solid var(--border);
+  }
+  .checkout-sticky-total{display:flex;flex-direction:column;line-height:1.15}
+  .checkout-sticky-total span{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .checkout-sticky-total strong{font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+  #stickyPlaceButton{flex:1;min-height:50px}
+  #stickyPlaceButton.is-blocked{background:#e7e5e4;color:#57534e}
+  .checkout-summary #placeOrderButton{position:static;box-shadow:none}
+}
+.summary-edit{margin:4px 0 8px}
+.field-error{color:var(--danger);font-size:13.5px;font-weight:600;margin:8px 0 0}
+.field input[aria-invalid="true"]{border-color:var(--danger)}
+.tracking-recap{max-width:560px;padding:14px 16px}
+.tracking-recap h2{font-size:16px;margin-bottom:8px}
+@media print{
+  .site-header,.cart-bar,.checkout-sticky-bar,.tracking-actions,#ratingPanel,.skip-link{display:none!important}
+  body{background:#fff}
+}
+
+/* Iteration 4 round 2 — deals carousel, row stepper, tags, selling UX per
+   section: every layout choice helps the customer decide and add faster. */
+.open-badge.is-closed{background:#fef2f2;color:#b42318;border-color:#fecaca}
+.item-tags{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 5px}
+.tag{font-size:11px;font-weight:650;color:#57534e;border:1px solid var(--border-strong);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.tag-veg{color:#14532d;border-color:#bbf7d0;background:#f0fdf4}
+mark{background:#fef08a;color:inherit;border-radius:2px;padding:0 1px}
+.add-wrap{grid-area:add;justify-self:stretch;align-self:end}
+.add-wrap .add-button{width:100%}
+.row-stepper{display:flex;align-items:center;justify-content:space-between;height:40px;border:1.5px solid #14532d;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:750;font-variant-numeric:tabular-nums}
+.row-stepper button{width:38px;height:100%;border:0;background:transparent;color:#14532d;font-size:18px;display:grid;place-items:center;border-radius:8px}
+.row-stepper button:active{background:#dcfce7}
+/* Deals: horizontal snap carousel, next card peeks, steady horizontal-only */
+.deals-row{
+  display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;touch-action:pan-x;overscroll-behavior:contain;
+  padding:2px 2px 10px;margin:0 -16px;padding-left:16px;padding-right:16px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.deals-row::-webkit-scrollbar{display:none}
+@media(min-width:700px){.deals-row{margin:0 -20px;padding-left:20px;padding-right:20px}}
+.deals-row .menu-item{
+  flex:0 0 min(240px,72vw);scroll-snap-align:start;
+  display:grid;grid-template-columns:1fr;grid-template-areas:"photo" "body" "add";
+  border:1px solid var(--border);border-radius:14px;background:#fff;
+  padding:0;overflow:hidden;row-gap:0;column-gap:0;
+}
+.deals-row .item-photo{width:100%;height:118px;border-radius:0}
+.deals-row .item-body{padding:11px 13px 4px}
+.deals-row .item-desc{-webkit-line-clamp:2;min-height:36px}
+.deals-row .add-wrap{padding:8px 13px 13px}
+.deals-row .item-price{font-size:16px}
+@media(min-width:900px){
+  .deals-row{display:grid;grid-template-columns:1fr 1fr;overflow:visible;margin:0;padding:0 0 4px}
+  .deals-row .menu-item{flex:none}
+  .deals-row .item-photo{height:150px}
+}
+.item-meta{font-size:12.5px;font-weight:650;color:#14532d;margin:0 0 5px}
+
+/* Smart address autocomplete */
+.address-field>span{display:block;font-size:13.5px;font-weight:600;color:var(--text);margin-bottom:6px}
+.address-wrap{position:relative}
+.address-wrap input{width:100%;height:48px;padding:0 12px;border:1.5px solid var(--border-strong);border-radius:12px;font-size:16px;font-family:inherit;color:var(--text);background:var(--surface)}
+.address-wrap input:focus{outline:none;border-color:#14532d;box-shadow:0 0 0 3px #dcfce7}
+.address-suggestions{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;list-style:none;margin:0;padding:6px;background:#fff;border:1px solid var(--border-strong);border-radius:12px;box-shadow:0 10px 28px rgba(28,25,23,.14);max-height:264px;overflow-y:auto;overscroll-behavior:contain}
+.address-suggestions li{padding:11px 12px;border-radius:8px;font-size:14.5px;color:var(--text);cursor:pointer;min-height:44px;display:flex;align-items:center}
+.address-suggestions li:hover,.address-suggestions li.is-active{background:#f0fdf4;color:#14532d}
+.address-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:2px}
+.address-attribution{font-size:11.5px;color:#a8a29e;margin:2px 0 0}
+
+/* Alignment audit: every input+button row same height, baseline aligned */
+.verify-row{align-items:flex-end}
+.verify-row .btn{height:52px;min-height:52px}
+.code-field input{height:52px}
+#sendCodeButton{height:52px}
+.modal-foot{align-items:center}
+.qty-stepper{align-items:center}
+#addToCartButton{min-height:52px}
+.upsell-item{align-items:center}
+.upsell-item .btn{height:44px;min-height:44px}
+.cart-line{align-items:flex-start}
+.line-qty{align-items:center}
+.line-qty button{display:grid;place-items:center}
+.choice{align-items:center}
+.tip-row{align-items:stretch}
+.tip-btn{height:44px}
+.order-again-actions{align-items:center}
+.tracking-actions{align-items:stretch}
+.tracking-actions .btn{min-height:48px}
+.address-tools{align-items:center}
+.search-box{align-items:center}
+/* No dead buttons: blocked = muted but clickable, click explains */
+.btn.is-blocked{background:#e7e5e4;color:#57534e}
+.apple-pay-btn{background:#000;color:#fff;min-height:52px;font-size:16px;gap:6px}
+.apple-pay-btn:hover{background:#1c1917}
+.apple-pay-btn:active{transform:scale(.99)}
+
+/* Payments: both wallets + card */
+.wallet-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.google-pay-btn{background:#fff;border:1.5px solid var(--border-strong);color:#1c1917;min-height:52px;font-size:16px;font-weight:650;gap:6px}
+.google-pay-btn:hover{border-color:#1c1917}
+.pay-divider{display:flex;align-items:center;gap:12px;margin:16px 0 14px;color:var(--muted);font-size:13px;font-weight:600}
+.pay-divider::before,.pay-divider::after{content:"";flex:1;height:1px;background:var(--border)}
+#cardElementPlaceholder{border:0;padding:0;margin:0;background:transparent}
+@media(max-width:560px){
+  .category-link{padding:10px 8px;font-size:13.5px}
+  .category-nav{gap:0}
+}
+.verify-row .field{margin-bottom:0}
+@media(max-width:560px){.restaurant-meta-line .sep{display:none}}
+.card-row{grid-template-columns:1fr 1fr!important}
+.upsell-thumb{width:44px;height:44px;border-radius:9px;object-fit:cover;flex:none}
+.upsell-name{flex:1;min-width:0}
+.search-suggestions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
+.chip-btn{border:1px solid var(--border-strong);background:#fff;border-radius:999px;padding:8px 16px;min-height:40px;font-size:14px;font-weight:600;color:var(--ink)}
+.chip-btn:hover{border-color:#14532d;color:#14532d}
