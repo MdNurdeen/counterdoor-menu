@@ -25,6 +25,13 @@ const RESTAURANT = {
   minimumDeliveryCents: 2000,
   taxRate: 0.15, // Nova Scotia HST
   scheduleMaxDays: 3,
+  /* Sample seed details — replaced by each restaurant's real details. */
+  address: "1234 Spring Garden Road, Halifax, NS",
+  phoneDisplay: "(902) 555-0142",
+  phoneHref: "tel:+19025550142",
+  hoursToday: "11 a.m. – 10 p.m.",
+  closesAt: "10 p.m.",
+  deliveryArea: "Halifax peninsula and nearby",
 };
 
 const MENU = [
@@ -37,18 +44,18 @@ const MENU = [
     { id: "garlic-naan", tags:["Vegetarian"], image: "images/garlic-naan.jpg", name: "Garlic Naan", desc: "Fresh from the tandoor, brushed with garlic butter.", priceCents: 449, options: [] },
     { id: "biryani", tags:["Spicy option"], image: "images/biryani.jpg", name: "Chicken Biryani", desc: "Layered basmati rice, saffron, crispy onions, raita on the side.", priceCents: 1749, options: spiceOptions() },
   ]},
-  { id: "mains", title: "Mains", items: [
+  { id: "mains", title: "Mains", note: "Curries made to order — pick your spice level.", items: [
     { id: "tikka", tags:["Spicy option"], image: "images/tikka.jpg", name: "Chicken Tikka Masala", desc: "Charred chicken in a spiced tomato-cream sauce.", priceCents: 1849, options: spiceOptions() },
     { id: "palak", tags:["Vegetarian","Spicy option"], image: "images/palak.jpg", name: "Palak Paneer", desc: "Spinach curry with house-made paneer. Vegetarian.", priceCents: 1649, options: spiceOptions() },
     { id: "chana", tags:["Vegan","Spicy option"], image: "images/chana.jpg", name: "Chana Masala", desc: "Chickpeas in a tangy tomato and onion masala. Vegan.", priceCents: 1549, options: spiceOptions() },
     { id: "lamb", tags:["Spicy"], image: "images/lamb.jpg", name: "Lamb Rogan Josh", desc: "Slow-cooked lamb in a rich Kashmiri chilli sauce.", priceCents: 2149, soldOut: true, options: spiceOptions() },
   ]},
-  { id: "breads", title: "Breads and Rice", items: [
+  { id: "breads", title: "Breads and Rice", note: "Fresh from the tandoor, ready to soak up the sauce.", items: [
     { id: "plain-naan", tags:["Vegan"], image: "images/plain-naan.jpg", name: "Plain Naan", desc: "Soft tandoor flatbread.", priceCents: 349, options: [] },
     { id: "rice", tags:["Vegan"], image: "images/rice.jpg", name: "Basmati Rice", desc: "Steamed long-grain basmati.", priceCents: 449, options: [] },
     { id: "raita", tags:["Vegetarian"], image: "images/raita.jpg", name: "Raita", desc: "Cooling yogurt with cucumber and mint.", priceCents: 299, options: [] },
   ]},
-  { id: "drinks", title: "Drinks and Extras", items: [
+  { id: "drinks", title: "Drinks and Extras", note: "The finishing touches.", items: [
     { id: "mango-lassi", tags:["Vegetarian"], image: "images/mango-lassi.jpg", name: "Mango Lassi", desc: "Mango and yogurt, lightly sweetened.", priceCents: 549, upsell: true, options: [] },
     { id: "pop", image: "images/pop.jpg", name: "Canned Pop", desc: "Coke, Diet Coke, Sprite, or ginger ale.", priceCents: 199, upsell: true, options: [
       { id: "pop-choice", label: "Choose one", type: "single", required: true, choices: [
@@ -86,6 +93,7 @@ const $ = (id) => document.getElementById(id);
 const money = (cents) => "$" + (cents / 100).toFixed(2);
 const allItems = () => MENU.flatMap((s) => s.items.map((i) => ({ ...i, section: s.id })));
 const findItem = (id) => allItems().find((i) => i.id === id);
+const MAX_QTY = 20; // per line; larger orders should call the restaurant
 
 /* ---------- menu rendering ---------- */
 function renderCategories() {
@@ -104,9 +112,9 @@ function setActiveSection(id) {
       /* Scroll ONLY the tab bar horizontally. scrollIntoView here could drag
          the whole page vertically and made the bar feel unsteady (Noor). */
       const left = link.offsetLeft, right = left + link.offsetWidth;
-      if (left < nav.scrollLeft + 12) nav.scrollTo({ left: Math.max(0, left - 12), behavior: "smooth" });
+      if (left < nav.scrollLeft + 12) nav.scrollTo({ left: Math.max(0, left - 12), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       else if (right > nav.scrollLeft + nav.clientWidth - 12)
-        nav.scrollTo({ left: right - nav.clientWidth + 12, behavior: "smooth" });
+        nav.scrollTo({ left: right - nav.clientWidth + 12, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     } else link.removeAttribute("aria-current");
   });
 }
@@ -148,7 +156,7 @@ function renderAddControls() {
     if (item) wrap.innerHTML = addControl(item);
   });
 }
-function itemCard(item) {
+function itemCard(item, eager) {
   const badge = item.soldOut
     ? `<span class="badge badge-soldout">Sold out</span>`
     : item.badge ? `<span class="badge${item.badge === "Deal" ? " badge-deal" : ""}">${item.badge}</span>` : "";
@@ -162,7 +170,7 @@ function itemCard(item) {
       ${tagHtml ? `<p class="item-tags">${tagHtml}</p>` : ""}
       <span class="item-price">${money(item.priceCents)}</span>
     </div>
-    <div class="item-photo"><img src="${item.image}" alt="${item.name}" loading="eager" decoding="async" width="640" height="480" onerror="this.onerror=null;this.src=this.src.split('?')[0]+'?retry=1'"></div>
+    <div class="item-photo"><img src="${item.image}" alt="${item.name}" loading="${eager ? "eager" : "lazy"}" decoding="async" width="640" height="480" onerror="this.onerror=null;this.src=this.src.split('?')[0]+'?retry=1'"></div>
     <div class="add-wrap" data-add-wrap="${item.id}">${addControl(item)}</div>
   </article>`;
 }
@@ -177,7 +185,7 @@ function renderMenu() {
     return `<section class="menu-section" id="section-${section.id}">
       <h2>${section.title}</h2>
       ${section.note ? `<p class="section-note">${section.note}</p>` : ""}
-      <div class="menu-grid${section.id === "deals" && !q ? " deals-row" : ""}">${items.map(itemCard).join("")}</div>
+      <div class="menu-grid${section.id === "deals" && !q ? " deals-row" : ""}">${items.map((i) => itemCard(i, section.id === "deals" && !q)).join("")}</div>
     </section>`;
   }).join("");
   $("searchEmpty").hidden = visible > 0;
@@ -200,8 +208,8 @@ function cartTotals() {
 function addLine(item, qty, detail, unitCents) {
   const key = item.id + "|" + detail;
   const existing = state.cart.find((l) => l.key === key);
-  if (existing) existing.qty += qty;
-  else state.cart.push({ key, itemId: item.id, name: item.name, unitCents, qty, detail });
+  if (existing) existing.qty = Math.min(MAX_QTY, existing.qty + qty);
+  else state.cart.push({ key, itemId: item.id, name: item.name, unitCents, qty: Math.min(MAX_QTY, qty), detail });
   announce(`${item.name} added to cart.`);
   renderCart();
 }
@@ -269,7 +277,7 @@ function renderCart() {
   $("upsellBlock").hidden = t.count === 0 || upsells.length === 0;
   $("upsellItems").innerHTML = upsells.slice(0, 3).map((i) => {
     const added = i.id === state.justAddedUpsell;
-    return `<div class="upsell-item"><img class="upsell-thumb" src="${i.image}" alt="" width="44" height="44" loading="eager"><span class="upsell-name">${i.name} <span class="muted">${money(i.priceCents)}</span></span>
+    return `<div class="upsell-item"><img class="upsell-thumb" src="${i.image}" alt="" width="44" height="44" loading="lazy" decoding="async"><span class="upsell-name">${i.name} <span class="muted">${money(i.priceCents)}</span></span>
      <button type="button" class="btn ${added ? "btn-primary" : "btn-secondary"}" data-upsell="${i.id}" ${added ? "disabled" : ""}>${added ? "Added" : "Add"}</button></div>`;
   }).join("");
 
@@ -283,6 +291,7 @@ function renderCart() {
   $("sumTotal").textContent = money(t.total);
   updatePlaceOrderButton();
   renderAddControls();
+  saveCart();
 }
 
 /* ---------- item modal ---------- */
@@ -518,7 +527,7 @@ document.addEventListener("click", (e) => {
   if (inc || dec) {
     const key = (inc || dec).dataset.inc || (inc || dec).dataset.dec;
     const line = state.cart.find((l) => l.key === key);
-    if (line) { line.qty += inc ? 1 : -1; if (line.qty <= 0) state.cart = state.cart.filter((l) => l !== line); renderCart(); }
+    if (line) { line.qty = Math.min(MAX_QTY, line.qty + (inc ? 1 : -1)); if (line.qty <= 0) state.cart = state.cart.filter((l) => l !== line); renderCart(); }
     return;
   }
   const toggle = e.target.closest("[data-fulfilment]");
@@ -544,8 +553,8 @@ document.querySelectorAll("[data-nav]").forEach((link) => link.addEventListener(
   e.preventDefault();
   if (state.view !== "menu") showView("menu");
   const target = link.dataset.nav === "top" ? document.body : $(link.dataset.nav);
-  if (target === document.body) window.scrollTo({ top: 0, behavior: "smooth" });
-  else if (target) target.scrollIntoView({ behavior: "smooth" });
+  if (target === document.body) window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  else if (target) target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }));
 $("categoryNav").addEventListener("click", (e) => {
   const link = e.target.closest(".category-link");
@@ -554,7 +563,7 @@ $("categoryNav").addEventListener("click", (e) => {
   if (state.search) { state.search = ""; $("searchInput").value = ""; renderMenu(); }
   setActiveSection(link.dataset.section);
   const section = $("section-" + link.dataset.section);
-  if (section) section.scrollIntoView({ behavior: "smooth" });
+  if (section) section.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
 $("cartButton").addEventListener("click", openDrawer);
 $("cartBar").addEventListener("click", openDrawer);
@@ -565,7 +574,7 @@ $("itemBackdrop").addEventListener("click", (e) => { if (e.target === e.currentT
 $("itemModalBody").addEventListener("change", updateModalButton);
 $("itemModalBody").addEventListener("input", updateModalButton);
 $("qtyMinus").addEventListener("click", () => { modalQty = Math.max(1, modalQty - 1); $("qtyValue").textContent = modalQty; updateModalButton(); });
-$("qtyPlus").addEventListener("click", () => { modalQty = Math.min(20, modalQty + 1); $("qtyValue").textContent = modalQty; updateModalButton(); });
+$("qtyPlus").addEventListener("click", () => { modalQty = Math.min(MAX_QTY, modalQty + 1); $("qtyValue").textContent = modalQty; updateModalButton(); });
 $("addToCartButton").addEventListener("click", () => {
   const sel = modalSelection();
   addLine(modalItem, modalQty, sel.detail, sel.unitCents);
@@ -615,7 +624,7 @@ function validateCheckout() {
     if (!when || when < new Date() || when > new Date(Date.now() + RESTAURANT.scheduleMaxDays * 864e5))
       check($("scheduleInput"), $("detailsError"), `Pick a time within the next ${RESTAURANT.scheduleMaxDays} days.`);
   }
-  if (firstBad) { firstBad.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => firstBad.focus({ preventScroll: true }), 350); }
+  if (firstBad) { firstBad.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); setTimeout(() => firstBad.focus({ preventScroll: true }), 350); }
   return ok;
 }
 ["nameInput","addressInput","postalInput","scheduleInput"].forEach((id) =>
@@ -633,13 +642,13 @@ $("placeOrderButton").addEventListener("click", () => {
   }
   if (!state.phoneVerified) {
     $("placeOrderNote").textContent = "Verify your phone number first — use the temporary test code above.";
-    $("phoneInput").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("phoneInput").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     setTimeout(() => $("phoneInput").focus({ preventScroll: true }), 350);
     return;
   }
   if (!validateCardIfUsed()) {
     $("placeOrderNote").textContent = "Check the card details, or clear them to use a wallet.";
-    $("cardNumberInput").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("cardNumberInput").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     return;
   }
   if (!validateCheckout()) {
@@ -659,9 +668,13 @@ $("placeOrderButton").addEventListener("click", () => {
       lines: state.cart.map((l) => ({ itemId: l.itemId, qty: l.qty, detail: l.detail, unitCents: l.unitCents })),
     }));
   } catch (e) { /* remembered device is optional */ }
+  const schedNote = $("whenSelect").value === "scheduled" && $("scheduleInput").value
+    ? " · Scheduled for " + new Date($("scheduleInput").value).toLocaleString("en-CA",
+        { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+    : "";
   trackingStep = 1;
   $("trackingMeta").textContent =
-    `Test order — no payment taken · ${state.fulfilment === "delivery" ? "Delivery" : "Pickup"} · Total ${money(t.total)}`;
+    `Test order — no payment taken · ${state.fulfilment === "delivery" ? "Delivery" : "Pickup"}${schedNote} · Total ${money(t.total)}`;
   $("trackingStatus").textContent = "";
   const recap = $("trackingRecap");
   recap.hidden = false;
@@ -670,6 +683,7 @@ $("placeOrderButton").addEventListener("click", () => {
     `<div class="total-row total-grand"><span>Total</span><span>${money(t.total)}</span></div>`;
   $("simulateStepButton").hidden = false;
   renderTracking(trackingStep);
+  state.cart = []; saveCart();
   showView("tracking");
 });
 $("simulateStepButton").addEventListener("click", () => {
@@ -682,6 +696,14 @@ let selectedStars = 0;
 $("starRow").addEventListener("click", (e) => {
   const star = e.target.closest("[data-star]");
   if (star) selectedStars = Number(star.dataset.star);
+});
+$("starRow").addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  e.preventDefault();
+  selectedStars = Math.min(5, Math.max(1, (selectedStars || 0) + (e.key === "ArrowRight" ? 1 : -1)));
+  renderStars(selectedStars);
+  const btn = document.querySelector(`[data-star="${selectedStars}"]`);
+  if (btn) btn.focus();
 });
 $("submitRatingButton").addEventListener("click", () => {
   $("ratingStatus").textContent = selectedStars
@@ -835,7 +857,7 @@ $("stickyPlaceButton").addEventListener("click", () => {
   const btn = $("placeOrderButton");
   if (!btn.classList.contains("is-blocked")) { btn.click(); return; }
   if (!state.phoneVerified) {
-    $("phoneInput").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("phoneInput").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     setTimeout(() => $("phoneInput").focus({ preventScroll: true }), 350);
   } else { openDrawer(); }
 });
@@ -845,7 +867,7 @@ function walletPay(name) {
   if (cartTotals().count === 0) { note.textContent = "Your cart is empty — add something from the menu first."; return; }
   if (!state.phoneVerified) {
     note.textContent = `Verify your phone number first, then ${name} can complete the order.`;
-    $("phoneInput").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("phoneInput").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     setTimeout(() => $("phoneInput").focus({ preventScroll: true }), 350);
     return;
   }
@@ -890,6 +912,60 @@ $("cardExpiryInput").addEventListener("input", (e) => {
   $(id).addEventListener("blur", validateCardIfUsed));
 $("printReceiptButton").addEventListener("click", () => window.print());
 
+
+/* ---------- cart persistence / offline / back button ---------- */
+function saveCart() {
+  try { localStorage.setItem("counterdoor-cart", JSON.stringify(
+    { cart: state.cart, fulfilment: state.fulfilment, tipPercent: state.tipPercent })); }
+  catch (e) { /* storage optional */ }
+}
+function restoreCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("counterdoor-cart") || "null");
+    if (!saved || !Array.isArray(saved.cart)) return;
+    state.cart = saved.cart.filter((l) => findItem(l.itemId) && l.qty > 0)
+      .map((l) => ({ ...l, qty: Math.min(MAX_QTY, l.qty) }));
+    if (saved.fulfilment) state.fulfilment = saved.fulfilment;
+    if (typeof saved.tipPercent === "number") state.tipPercent = saved.tipPercent;
+  } catch (e) { /* fresh cart */ }
+}
+function updateOnlineBanner() {
+  const banner = $("offlineBanner");
+  if (banner) banner.hidden = navigator.onLine;
+}
+window.addEventListener("online", updateOnlineBanner);
+window.addEventListener("offline", updateOnlineBanner);
+/* Browser back: checkout/tracking -> menu instead of leaving the page. */
+window.addEventListener("popstate", () => {
+  if (state.view !== "menu") showView("menu");
+});
+const _showView = showView;
+showView = function (name) {
+  _showView(name);
+  if (name !== "menu") history.pushState({ view: name }, "");
+};
+
+
+function fillRestaurantInfo() {
+  const terms = $("deliveryTerms");
+  if (terms) terms.textContent =
+    `${money(RESTAURANT.deliveryFeeCents)} delivery · ${money(RESTAURANT.minimumDeliveryCents)} minimum · No service fee`;
+  const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+  set("infoAddress", RESTAURANT.address);
+  set("infoHours", `Open today ${RESTAURANT.hoursToday}`);
+  set("infoArea", `Delivery: ${RESTAURANT.deliveryArea}. Area is checked before payment.`);
+  set("infoFees", `${money(RESTAURANT.deliveryFeeCents)} delivery fee · ${money(RESTAURANT.minimumDeliveryCents)} minimum · 15% HST shown in your total before you pay.`);
+  const call = $("callRestaurantLink");
+  if (call) { call.href = RESTAURANT.phoneHref; call.setAttribute("aria-label", `Call ${RESTAURANT.name} at ${RESTAURANT.phoneDisplay}`); }
+  const callText = $("callRestaurantText");
+  if (callText) callText.textContent = `Call ${RESTAURANT.phoneDisplay}`;
+  const dir = $("directionsLink");
+  if (dir) dir.href = "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent(RESTAURANT.name + " " + RESTAURANT.address);
+  if (!RESTAURANT.open) set("statusText", "Closed");
+  else set("statusText", `Open now · until ${RESTAURANT.closesAt}`);
+}
+
 /* ---------- init ---------- */
 function init() {
   $("restaurantName").textContent = RESTAURANT.name;
@@ -900,7 +976,8 @@ function init() {
   $("openBadge").classList.toggle("is-closed", !RESTAURANT.open);
   $("timePromise").textContent =
     `Delivery ${RESTAURANT.deliveryMinutes[0]}–${RESTAURANT.deliveryMinutes[1]} min · Pickup ${RESTAURANT.pickupMinutes} min`;
-  $("minimumNote").textContent = `Minimum delivery order ${money(RESTAURANT.minimumDeliveryCents)}.`;
+  fillRestaurantInfo();
+  restoreCart();
   renderCategories();
   renderMenu();
   renderCart();
@@ -914,6 +991,7 @@ function init() {
   renderTracking(0);
   renderStars(0);
   $("cartDrawer").inert = true;
-  setFulfilment("delivery");
+  setFulfilment(state.fulfilment || "delivery");
+  updateOnlineBanner();
 }
 init();

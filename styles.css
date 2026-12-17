@@ -797,3 +797,12 @@ mark{background:#fef08a;color:inherit;border-radius:2px;padding:0 1px}
 .search-suggestions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
 .chip-btn{border:1px solid var(--border-strong);background:#fff;border-radius:999px;padding:8px 16px;min-height:40px;font-size:14px;font-weight:600;color:var(--ink)}
 .chip-btn:hover{border-color:#14532d;color:#14532d}
+
+/* Iteration 5: trust info, offline, long-name safety */
+.offline-banner{position:sticky;top:54px;z-index:40;background:#7c2d12;color:#fff;text-align:center;padding:9px 16px;font-size:14px;font-weight:600}
+.delivery-terms{margin:2px 0 0;font-size:13.5px;font-weight:600;color:var(--accent,#14532d)}
+.info-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.info-actions .btn{text-decoration:none}
+.item-name,.item-desc,.cart-line-name,.cart-line-detail{overflow-wrap:anywhere}
+.menu-item{min-width:0}.item-body{min-width:0}
+@media (min-width:1100px){.wrap{max-width:1080px}}

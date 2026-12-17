@@ -35,6 +35,7 @@
   </div>
 </header>
 
+<div class="offline-banner" id="offlineBanner" role="alert" hidden>You are offline. Your cart is saved on this device — ordering needs a connection.</div>
 <main class="wrap" id="top">
   <div class="hero"><img src="images/hero.jpg" alt="Inside Punjabi Kitchen" width="1200" height="675" fetchpriority="high"></div>
 
@@ -45,6 +46,7 @@
         <h1 id="restaurantTitle">Punjabi Kitchen</h1>
         <span class="open-badge" id="openBadge"><span class="status-dot" id="statusDot" aria-hidden="true"></span><span id="statusText">Open now</span></span>
       </div>
+      <p class="delivery-terms" id="deliveryTerms"></p>
       <p class="restaurant-meta-line"><span id="restaurantMeta">North Indian &middot; Halifax</span><span class="sep" aria-hidden="true">&middot;</span><span id="timePromise">Delivery 35&ndash;45 min &middot; Pickup 20 min</span></p>
     </div>
     <div class="fulfilment-toggle" role="group" aria-label="Choose delivery or pickup">
@@ -97,11 +99,18 @@
   <section class="info-block" id="info">
     <h2>Good to know</h2>
     <ul class="info-list">
+      <li id="infoAddress"></li>
+      <li id="infoHours"></li>
       <li>Same prices as in store. No service fee.</li>
-      <li>Online payment only &mdash; Apple Pay or card.</li>
-      <li id="minimumNote">Minimum delivery order $20.00.</li>
-      <li>Delivery area is checked before payment.</li>
+      <li>Online payment only &mdash; Apple Pay, Google Pay, or card.</li>
+      <li id="infoFees"></li>
+      <li id="infoArea"></li>
+      <li>Allergies? Call us before ordering and we will tell you what is in each dish. Dishes may contain or come in contact with common allergens.</li>
     </ul>
+    <div class="info-actions">
+      <a class="btn btn-secondary" id="callRestaurantLink" href="tel:+19025550142"><span id="callRestaurantText">Call the restaurant</span></a>
+      <a class="btn btn-secondary" id="directionsLink" href="#" target="_blank" rel="noopener">Get directions</a>
+    </div>
     <p class="powered">Ordering powered by CounterDoor</p>
   </section>
 </main>
@@ -303,6 +312,7 @@
       <button type="button" class="btn btn-primary btn-block" id="placeOrderButton">Verify phone to continue</button>
       <p class="warning-note" id="checkoutMinimumWarning" role="status" hidden></p>
       <p class="muted small" id="placeOrderNote" role="status"></p>
+      <p class="field-note">No service fee. The total you see is the total you pay.</p>
     </aside>
   </div>
   <div class="checkout-sticky-bar" id="checkoutStickyBar">
