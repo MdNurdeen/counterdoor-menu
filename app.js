@@ -91,6 +91,10 @@ const state = {
 };
 const $ = (id) => document.getElementById(id);
 const money = (cents) => "$" + (cents / 100).toFixed(2);
+/* Escape ALL text rendered via innerHTML — kitchen notes, names, API labels.
+   A note like <img onerror=...> must show as text, never run. */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 const allItems = () => MENU.flatMap((s) => s.items.map((i) => ({ ...i, section: s.id })));
 const findItem = (id) => allItems().find((i) => i.id === id);
 const MAX_QTY = 20; // per line; larger orders should call the restaurant
@@ -127,26 +131,34 @@ function observeSections() {
   document.querySelectorAll(".menu-section").forEach((s) => sectionObserver.observe(s));
 }
 function announce(message) { const el = $("liveStatus"); if (el) el.textContent = message; }
+let toastTimer = null;
+function showToast(message) {
+  const toast = $("addedToast"); if (!toast) return;
+  $("addedToastText").textContent = message;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+}
 function highlight(text) {
   const q = state.search.trim();
-  if (!q) return text;
+  if (!q) return esc(text);
   const i = text.toLowerCase().indexOf(q.toLowerCase());
-  if (i < 0) return text;
-  return text.slice(0, i) + "<mark>" + text.slice(i, i + q.length) + "</mark>" + text.slice(i + q.length);
+  if (i < 0) return esc(text);
+  return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length));
 }
 function itemQty(itemId) {
   return state.cart.filter((l) => l.itemId === itemId).reduce((n, l) => n + l.qty, 0);
 }
 function addControl(item) {
-  if (item.soldOut) return `<button type="button" class="add-button" data-add="${item.id}" disabled aria-label="${item.name} is sold out"><span>Sold out</span></button>`;
+  if (item.soldOut) return `<button type="button" class="add-button" data-add="${item.id}" disabled aria-label="${esc(item.name)} is sold out"><span>Sold out</span></button>`;
   if (!RESTAURANT.open) return `<button type="button" class="add-button" data-add="${item.id}" disabled aria-label="Restaurant is closed"><span>Closed</span></button>`;
   const qty = itemQty(item.id);
-  if (qty > 0) return `<span class="row-stepper" role="group" aria-label="${item.name} quantity in cart">
-      <button type="button" data-row-dec="${item.id}" aria-label="Remove one ${item.name}">&minus;</button>
+  if (qty > 0) return `<span class="row-stepper" role="group" aria-label="${esc(item.name)} quantity in cart">
+      <button type="button" data-row-dec="${item.id}" aria-label="Remove one ${esc(item.name)}">&minus;</button>
       <span aria-live="polite">${qty}</span>
-      <button type="button" data-row-inc="${item.id}" aria-label="Add one more ${item.name}">+</button>
+      <button type="button" data-row-inc="${item.id}" aria-label="Add one more ${esc(item.name)}">+</button>
     </span>`;
-  return `<button type="button" class="add-button" data-add="${item.id}" aria-label="Add ${item.name} to cart">
+  return `<button type="button" class="add-button" data-add="${item.id}" aria-label="Add ${esc(item.name)} to cart">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span>
     </button>`;
 }
@@ -159,18 +171,18 @@ function renderAddControls() {
 function itemCard(item, eager) {
   const badge = item.soldOut
     ? `<span class="badge badge-soldout">Sold out</span>`
-    : item.badge ? `<span class="badge${item.badge === "Deal" ? " badge-deal" : ""}">${item.badge}</span>` : "";
+    : item.badge ? `<span class="badge${item.badge === "Deal" ? " badge-deal" : ""}">${esc(item.badge)}</span>` : "";
   const tagHtml = (item.tags || []).map((t) =>
-    `<span class="tag${t === "Vegan" || t === "Vegetarian" ? " tag-veg" : ""}">${t}</span>`).join("");
+    `<span class="tag${t === "Vegan" || t === "Vegetarian" ? " tag-veg" : ""}">${esc(t)}</span>`).join("");
   return `<article class="menu-item${item.soldOut ? " sold-out" : ""}" data-item="${item.id}">
     <div class="item-body">
       <h3 class="item-name">${highlight(item.name)} ${badge}</h3>
       <p class="item-desc">${highlight(item.desc)}</p>
-      ${item.meta ? `<p class="item-meta">${item.meta}</p>` : ""}
+      ${item.meta ? `<p class="item-meta">${esc(item.meta)}</p>` : ""}
       ${tagHtml ? `<p class="item-tags">${tagHtml}</p>` : ""}
       <span class="item-price">${money(item.priceCents)}</span>
     </div>
-    <div class="item-photo"><img src="${item.image}" alt="${item.name}" loading="${eager ? "eager" : "lazy"}" decoding="async" width="640" height="480" onerror="this.onerror=null;this.src=this.src.split('?')[0]+'?retry=1'"></div>
+    <div class="item-photo"><img src="${item.image}" alt="${esc(item.name)}" loading="${eager ? "eager" : "lazy"}" decoding="async" width="640" height="480" onerror="this.onerror=null;this.src=this.src.split('?')[0]+'?retry=1'"></div>
     <div class="add-wrap" data-add-wrap="${item.id}">${addControl(item)}</div>
   </article>`;
 }
@@ -183,8 +195,8 @@ function renderMenu() {
     visible += items.length;
     if (!items.length) return "";
     return `<section class="menu-section" id="section-${section.id}">
-      <h2>${section.title}</h2>
-      ${section.note ? `<p class="section-note">${section.note}</p>` : ""}
+      <h2>${esc(section.title)}</h2>
+      ${section.note ? `<p class="section-note">${esc(section.note)}</p>` : ""}
       <div class="menu-grid${section.id === "deals" && !q ? " deals-row" : ""}">${items.map((i) => itemCard(i, section.id === "deals" && !q)).join("")}</div>
     </section>`;
   }).join("");
@@ -212,6 +224,8 @@ function addLine(item, qty, detail, unitCents) {
   else state.cart.push({ key, itemId: item.id, name: item.name, unitCents, qty: Math.min(MAX_QTY, qty), detail });
   announce(`${item.name} added to cart.`);
   renderCart();
+  if (state.view === "menu" && $("itemBackdrop").hidden && !$("cartDrawer").classList.contains("is-open"))
+    showToast(`${item.name} added to your order.`);
 }
 function renderCart() {
   const t = cartTotals();
@@ -227,12 +241,12 @@ function renderCart() {
 
   const lineHtml = (l) => `<li class="cart-line">
       <div class="cart-line-body">
-        <div class="cart-line-name">${l.name}</div>
-        ${l.detail ? `<div class="cart-line-detail">${l.detail}</div>` : ""}
+        <div class="cart-line-name">${esc(l.name)}</div>
+        ${l.detail ? `<div class="cart-line-detail">${esc(l.detail)}</div>` : ""}
         <span class="line-qty">
-          <button type="button" data-dec="${l.key}" aria-label="Remove one ${l.name}">&minus;</button>
+          <button type="button" data-dec="${l.key}" aria-label="Remove one ${esc(l.name)}">&minus;</button>
           <span>${l.qty}</span>
-          <button type="button" data-inc="${l.key}" aria-label="Add one ${l.name}">+</button>
+          <button type="button" data-inc="${l.key}" aria-label="Add one ${esc(l.name)}">+</button>
         </span>
       </div>
       <span class="cart-line-price">${money(l.unitCents * l.qty)}</span>
@@ -240,8 +254,8 @@ function renderCart() {
   $("cartLines").innerHTML = state.cart.map(lineHtml).join("");
   $("summaryLines").innerHTML = state.cart.map((l) =>
     `<li class="cart-line"><div class="cart-line-body">
-       <div class="cart-line-name">${l.qty} &times; ${l.name}</div>
-       ${l.detail ? `<div class="cart-line-detail">${l.detail}</div>` : ""}
+       <div class="cart-line-name">${l.qty} &times; ${esc(l.name)}</div>
+       ${l.detail ? `<div class="cart-line-detail">${esc(l.detail)}</div>` : ""}
      </div><span class="cart-line-price">${money(l.unitCents * l.qty)}</span></li>`).join("");
 
   $("subtotalValue").textContent = money(t.subtotal);
@@ -277,7 +291,7 @@ function renderCart() {
   $("upsellBlock").hidden = t.count === 0 || upsells.length === 0;
   $("upsellItems").innerHTML = upsells.slice(0, 3).map((i) => {
     const added = i.id === state.justAddedUpsell;
-    return `<div class="upsell-item"><img class="upsell-thumb" src="${i.image}" alt="" width="44" height="44" loading="lazy" decoding="async"><span class="upsell-name">${i.name} <span class="muted">${money(i.priceCents)}</span></span>
+    return `<div class="upsell-item"><img class="upsell-thumb" src="${i.image}" alt="" width="44" height="44" loading="lazy" decoding="async"><span class="upsell-name">${esc(i.name)} <span class="muted">${money(i.priceCents)}</span></span>
      <button type="button" class="btn ${added ? "btn-primary" : "btn-secondary"}" data-upsell="${i.id}" ${added ? "disabled" : ""}>${added ? "Added" : "Add"}</button></div>`;
   }).join("");
 
@@ -302,28 +316,29 @@ function closeItemModal() {
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
 function openItem(item) {
-  if (item.soldOut) return;
+  if (item.soldOut) { showToast(`${item.name} is sold out today.`); announce(`${item.name} is sold out today.`); return; }
+  if (!RESTAURANT.open) { showToast("We are closed right now. You can still browse the menu."); return; }
   if (!item.options || item.options.length === 0) { addLine(item, 1, "", item.priceCents); return; }
   modalItem = item; modalQty = 1;
   $("itemModalTitle").textContent = item.name;
   $("qtyValue").textContent = "1";
   $("itemModalBody").innerHTML =
-    `<img class="modal-photo" src="${item.image}" alt="${item.name}" width="640" height="480"><p class="muted" id="itemModalDesc">${item.desc}</p>` + item.options.map((group) => `
+    `<img class="modal-photo" src="${item.image}" alt="${esc(item.name)}" width="640" height="480"><p class="muted" id="itemModalDesc">${esc(item.desc)}</p>` + item.options.map((group) => `
     <fieldset class="option-group" data-group="${group.id}">
-      <legend>${group.label}${group.required ? "" : " (optional)"}</legend>
+      <legend>${esc(group.label)}${group.required ? "" : " (optional)"}</legend>
       ${group.choices.map((c, idx) => `
         <label class="option-row">
           <span class="option-left">
             <input type="${group.type === "single" ? "radio" : "checkbox"}"
-              name="opt-${group.id}" value="${c.id}" data-price="${c.priceCents}" data-label="${c.label}"
+              name="opt-${group.id}" value="${c.id}" data-price="${c.priceCents}" data-label="${esc(c.label)}"
               ${group.type === "single" && idx === (group.id === "spice" ? 1 : 0) ? "checked" : ""}>
-            ${c.label}
+            ${esc(c.label)}
           </span>
           <span class="muted">${c.priceCents ? "+" + money(c.priceCents) : ""}</span>
         </label>`).join("")}
     </fieldset>`).join("") +
     `<label class="field"><span>Note for the kitchen (optional)</span>
-       <input type="text" id="itemNote" placeholder="No cilantro, please"></label>`;
+       <input type="text" id="itemNote" maxlength="120" placeholder="No cilantro, please"></label>`;
   updateModalButton();
   lastFocus = document.activeElement;
   $("itemBackdrop").hidden = false;
@@ -334,7 +349,7 @@ function modalSelection() {
   const chosen = [...document.querySelectorAll("#itemModalBody input:checked")];
   const extra = chosen.reduce((s, el) => s + Number(el.dataset.price || 0), 0);
   const labels = chosen.map((el) => el.dataset.label);
-  const note = ($("itemNote") && $("itemNote").value.trim()) || "";
+  const note = (($("itemNote") && $("itemNote").value.trim()) || "").slice(0, 120);
   if (note) labels.push("Note: " + note);
   return { unitCents: modalItem.priceCents + extra, detail: labels.join(", ") };
 }
@@ -387,9 +402,6 @@ function setFulfilment(value) {
   document.querySelectorAll('input[name="fulfilment"]').forEach((r) => { r.checked = r.value === value; });
   $("deliveryPanel").hidden = value !== "delivery";
   $("tipPanel").hidden = value !== "delivery";
-  $("timePromise").textContent = value === "delivery"
-    ? `Delivery ${RESTAURANT.deliveryMinutes[0]}–${RESTAURANT.deliveryMinutes[1]} min · Pickup ${RESTAURANT.pickupMinutes} min`
-    : `Delivery ${RESTAURANT.deliveryMinutes[0]}–${RESTAURANT.deliveryMinutes[1]} min · Pickup ${RESTAURANT.pickupMinutes} min`;
   renderCart();
 }
 
@@ -406,16 +418,18 @@ function sendCode() {
   /* TODO: call SMS provider via a server function and remove TEST_CODE. */
   $("codeRow").hidden = false;
   $("codeStatus").textContent = `Temporary test code: ${TEST_CODE} — real text codes coming with SMS setup.`;
+  $("sendCodeButton").textContent = "Send code again";
   $("codeInput").focus();
 }
 function verifyCode() {
-  if ($("codeInput").value.trim().length < 6) {
+  $("codeInput").value = $("codeInput").value.replace(/\D/g, "").slice(0, 6);
+  if ($("codeInput").value.length < 6) {
     $("codeStatus").textContent = "Enter the 6-digit code from the text message.";
     $("codeStatus").classList.add("is-error");
     $("codeInput").focus();
     return;
   }
-  if ($("codeInput").value.trim() !== TEST_CODE) {
+  if ($("codeInput").value !== TEST_CODE) {
     $("codeStatus").textContent = `That code is not right. Temporary test code: ${TEST_CODE}.`;
     $("codeStatus").classList.add("is-error");
     $("codeInput").select();
@@ -423,6 +437,10 @@ function verifyCode() {
   }
   $("codeStatus").classList.remove("is-error");
   state.phoneVerified = true;
+  try { localStorage.setItem("counterdoor-details", JSON.stringify({
+    name: $("nameInput").value.trim(), phone: $("phoneInput").value.trim(),
+    address: $("addressInput").value.trim(), unit: $("unitInput").value.trim(),
+    postal: $("postalInput").value.trim() })); } catch (e) { /* optional */ }
   $("codeStatus").textContent = "Phone verified (test mode).";
   $("sendCodeButton").textContent = "Verified";
   $("sendCodeButton").disabled = true;
@@ -452,10 +470,17 @@ const TRACKING_STEPS = [
   "Driver assigned", "Driver going to the restaurant", "Driver waiting for the food",
   "Picked up", "On the way", "Nearby", "Delivered",
 ];
+const PICKUP_STEPS = [
+  "Order placed", "Accepted by the restaurant", "Being prepared",
+  "Ready for pickup", "Picked up",
+];
+function trackingSteps() { return state.fulfilment === "pickup" ? PICKUP_STEPS : TRACKING_STEPS; }
 function renderTracking(currentStep) {
-  $("trackingTimeline").innerHTML = TRACKING_STEPS.map((label, i) =>
+  const steps = trackingSteps();
+  $("trackingTimeline").innerHTML = steps.map((label, i) =>
     `<li class="${i < currentStep ? "done" : i === currentStep ? "current" : ""}">${label}</li>`).join("");
-  $("ratingPanel").hidden = currentStep < TRACKING_STEPS.length - 1;
+  $("ratingPanel").hidden = currentStep < steps.length - 1;
+  $("messageDriverButton").hidden = state.fulfilment === "pickup";
 }
 function renderStars(selected) {
   $("starRow").innerHTML = [1, 2, 3, 4, 5].map((n) =>
@@ -473,14 +498,28 @@ function renderOrderAgain() {
     const saved = JSON.parse(localStorage.getItem("counterdoor-last-order") || "null");
     if (!saved || !saved.lines || !saved.lines.length) return;
     $("orderAgain").hidden = false;
-    $("orderAgainSummary").textContent = saved.summary;
-    $("orderAgainButton").onclick = () => {
+    const when = saved.orderedAt ? new Date(saved.orderedAt) : null;
+    const days = when ? Math.floor((new Date().setHours(0,0,0,0) - new Date(when).setHours(0,0,0,0)) / 864e5) : null;
+    const whenText = days === null ? "" : days <= 0 ? " · Ordered today"
+      : days === 1 ? " · Ordered yesterday"
+      : " · Ordered " + when.toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+    $("orderAgainSummary").textContent = saved.summary + whenText;
+    const refill = () => {
+      if (saved.fulfilment) setFulfilment(saved.fulfilment);
+      if (typeof saved.tipPercent === "number") {
+        state.tipPercent = saved.tipPercent;
+        document.querySelectorAll("[data-tip]").forEach((b) => {
+          const on = Number(b.dataset.tip) === state.tipPercent;
+          b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on));
+        });
+      }
       saved.lines.forEach((l) => {
         const item = findItem(l.itemId);
         if (item && !item.soldOut) addLine(item, l.qty, l.detail, l.unitCents);
       });
-      openDrawer();
     };
+    $("orderAgainButton").onclick = () => { refill(); openDrawer(); };
+    $("orderAgainCheckoutButton").onclick = () => { refill(); showView("checkout"); renderCart(); };
     $("notYouButton").onclick = () => {
       localStorage.removeItem("counterdoor-last-order");
       localStorage.removeItem("counterdoor-details");
@@ -565,6 +604,7 @@ $("categoryNav").addEventListener("click", (e) => {
   const section = $("section-" + link.dataset.section);
   if (section) section.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
+$("addedToastView").addEventListener("click", () => { $("addedToast").hidden = true; openDrawer(); });
 $("cartButton").addEventListener("click", openDrawer);
 $("cartBar").addEventListener("click", openDrawer);
 $("closeDrawer").addEventListener("click", closeDrawer);
@@ -599,6 +639,8 @@ $("whenSelect").addEventListener("change", (e) => {
   }
 });
 $("sendCodeButton").addEventListener("click", sendCode);
+$("phoneInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendCode(); } });
+$("codeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); verifyCode(); } });
 let trackingStep = 0;
 function setFieldError(input, errorEl, message) {
   input.setAttribute("aria-invalid", message ? "true" : "false");
@@ -613,9 +655,14 @@ function validateCheckout() {
   check($("nameInput"), $("detailsError"), $("nameInput").value.trim() ? "" : "Add your name so the restaurant knows whose order it is.");
   if (state.fulfilment === "delivery") {
     check($("addressInput"), $("addressError"), $("addressInput").value.trim() ? "" : "Add your delivery address, or switch to pickup.");
-    const postal = $("postalInput").value.trim();
-    if (ok && postal && !/^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/.test(postal))
+    $("postalInput").value = $("postalInput").value.trim().toUpperCase();
+    const postal = $("postalInput").value;
+    if (!postal)
+      check($("postalInput"), $("addressError"), "Add your postal code so we can check the delivery area.");
+    else if (!/^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/.test(postal))
       check($("postalInput"), $("addressError"), "That postal code does not look right. Example: B3K 1A1.");
+    else if (!postal.startsWith("B"))
+      check($("postalInput"), $("addressError"), "That postal code is outside our delivery area. Choose pickup, or call us and we will see what we can do.");
     else $("postalInput").removeAttribute("aria-invalid");
   }
   if ($("whenSelect").value === "scheduled") {
@@ -634,7 +681,9 @@ $("phoneInput").addEventListener("blur", () => {
   if (digits.length === 10)
     $("phoneInput").value = `(${digits.slice(0,3)}) ${digits.slice(3,6)}-${digits.slice(6)}`;
 });
+let placingOrder = false;
 $("placeOrderButton").addEventListener("click", () => {
+  if (placingOrder) return;
   if (cartTotals().count === 0) { $("placeOrderNote").textContent = "Your cart is empty — add something from the menu first."; return; }
   if (state.fulfilment === "delivery" && cartTotals().subtotal < RESTAURANT.minimumDeliveryCents) {
     $("placeOrderNote").textContent = `Delivery minimum is ${money(RESTAURANT.minimumDeliveryCents)} — add ${money(RESTAURANT.minimumDeliveryCents - cartTotals().subtotal)} more, or switch to pickup.`;
@@ -651,6 +700,10 @@ $("placeOrderButton").addEventListener("click", () => {
     $("cardNumberInput").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     return;
   }
+  if (!RESTAURANT.open && $("whenSelect").value !== "scheduled") {
+    $("placeOrderNote").textContent = "We are closed right now. Schedule your order for later, or call us.";
+    return;
+  }
   if (!validateCheckout()) {
     $("placeOrderNote").textContent = "Check the highlighted fields above.";
     return;
@@ -663,8 +716,9 @@ $("placeOrderButton").addEventListener("click", () => {
       postal: $("postalInput").value.trim(),
     }));
     localStorage.setItem("counterdoor-last-order", JSON.stringify({
-      summary: state.cart.map((l) => `${l.name}${l.detail ? " (" + l.detail + ")" : ""}`).join(", ") +
-        ` · ${money(t.subtotal)} · Ordered today`,
+      summary: state.cart.map((l) => `${l.qty} × ${l.name}${l.detail ? " (" + l.detail + ")" : ""}`).join(", ") +
+        ` · ${money(t.subtotal)}`,
+      orderedAt: Date.now(), fulfilment: state.fulfilment, tipPercent: state.tipPercent,
       lines: state.cart.map((l) => ({ itemId: l.itemId, qty: l.qty, detail: l.detail, unitCents: l.unitCents })),
     }));
   } catch (e) { /* remembered device is optional */ }
@@ -672,14 +726,15 @@ $("placeOrderButton").addEventListener("click", () => {
     ? " · Scheduled for " + new Date($("scheduleInput").value).toLocaleString("en-CA",
         { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
     : "";
+  placingOrder = true;
   trackingStep = 1;
   $("trackingMeta").textContent =
-    `Test order — no payment taken · ${state.fulfilment === "delivery" ? "Delivery" : "Pickup"}${schedNote} · Total ${money(t.total)}`;
+    `Test order #${1000 + Math.floor(Math.random() * 9000)} — no payment taken · ${state.fulfilment === "delivery" ? "Delivery" : "Pickup"}${schedNote} · Total ${money(t.total)}`;
   $("trackingStatus").textContent = "";
   const recap = $("trackingRecap");
   recap.hidden = false;
   recap.innerHTML = "<h2>Order summary</h2>" + state.cart.map((l) =>
-    `<div class="total-row"><span>${l.qty} &times; ${l.name}${l.detail ? " (" + l.detail + ")" : ""}</span><span>${money(l.unitCents * l.qty)}</span></div>`).join("") +
+    `<div class="total-row"><span>${l.qty} &times; ${esc(l.name)}${l.detail ? " (" + esc(l.detail) + ")" : ""}</span><span>${money(l.unitCents * l.qty)}</span></div>`).join("") +
     `<div class="total-row total-grand"><span>Total</span><span>${money(t.total)}</span></div>`;
   $("simulateStepButton").hidden = false;
   renderTracking(trackingStep);
@@ -687,9 +742,9 @@ $("placeOrderButton").addEventListener("click", () => {
   showView("tracking");
 });
 $("simulateStepButton").addEventListener("click", () => {
-  trackingStep = Math.min(TRACKING_STEPS.length - 1, trackingStep + 1);
+  trackingStep = Math.min(trackingSteps().length - 1, trackingStep + 1);
   renderTracking(trackingStep);
-  if (trackingStep >= TRACKING_STEPS.length - 1) $("simulateStepButton").hidden = true;
+  if (trackingStep >= trackingSteps().length - 1) $("simulateStepButton").hidden = true;
 });
 $("verifyCodeButton").addEventListener("click", verifyCode);
 let selectedStars = 0;
@@ -742,7 +797,7 @@ function showSuggestions(features) {
   const list = $("addressSuggestions");
   if (!features.length) { closeSuggestions(); return; }
   list.innerHTML = features.map((f, i) =>
-    `<li role="option" id="addr-opt-${i}" data-addr="${i}" aria-selected="false">${addressLabel(f.properties)}</li>`).join("");
+    `<li role="option" id="addr-opt-${i}" data-addr="${i}" aria-selected="false">${esc(addressLabel(f.properties))}</li>`).join("");
   list.hidden = false;
   $("addressInput").setAttribute("aria-expanded", "true");
   addressActive = -1;
@@ -893,8 +948,10 @@ function validateCardIfUsed() {
   const cvc = $("cardCvcInput").value.replace(/\D/g, "");
   if (!num && !exp && !cvc) { $("cardError").hidden = true; return true; }
   let msg = "";
-  if (num.length < 15 || num.length > 19) msg = "Enter the full card number.";
+  const luhn = (s) => { let sum = 0; [...s].reverse().forEach((d, i) => { let n = Number(d); if (i % 2) { n *= 2; if (n > 9) n -= 9; } sum += n; }); return sum % 10 === 0; };
+  if (num.length < 15 || num.length > 19 || !luhn(num)) msg = "That card number does not look right — check it and try again.";
   else if (exp.length !== 4 || Number(exp.slice(0,2)) < 1 || Number(exp.slice(0,2)) > 12) msg = "Enter expiry as MM / YY.";
+  else if (new Date(2000 + Number(exp.slice(2)), Number(exp.slice(0,2))) <= new Date()) msg = "That card has expired — use a different card.";
   else if (cvc.length < 3) msg = "Enter the 3-digit CVC.";
   $("cardError").hidden = !msg;
   $("cardError").textContent = msg;
@@ -923,10 +980,16 @@ function restoreCart() {
   try {
     const saved = JSON.parse(localStorage.getItem("counterdoor-cart") || "null");
     if (!saved || !Array.isArray(saved.cart)) return;
+    /* Never trust stored prices/names: rebuild from the menu, cap detail. */
     state.cart = saved.cart.filter((l) => findItem(l.itemId) && l.qty > 0)
-      .map((l) => ({ ...l, qty: Math.min(MAX_QTY, l.qty) }));
-    if (saved.fulfilment) state.fulfilment = saved.fulfilment;
-    if (typeof saved.tipPercent === "number") state.tipPercent = saved.tipPercent;
+      .map((l) => { const item = findItem(l.itemId);
+        const extra = Math.min(2000, Math.max(0, (Number(l.unitCents) || item.priceCents) - item.priceCents));
+        return { key: String(l.key || item.id).slice(0, 200), itemId: item.id, name: item.name,
+          unitCents: item.priceCents + extra,
+          qty: Math.min(MAX_QTY, Math.max(1, Math.floor(l.qty) || 1)),
+          detail: String(l.detail || "").slice(0, 200) }; });
+    if (saved.fulfilment === "delivery" || saved.fulfilment === "pickup") state.fulfilment = saved.fulfilment;
+    if ([0, 10, 15, 20].includes(saved.tipPercent)) state.tipPercent = saved.tipPercent;
   } catch (e) { /* fresh cart */ }
 }
 function updateOnlineBanner() {
@@ -974,8 +1037,6 @@ function init() {
   $("statusText").textContent = RESTAURANT.open ? "Open now" : "Closed";
   $("statusDot").classList.toggle("closed", !RESTAURANT.open);
   $("openBadge").classList.toggle("is-closed", !RESTAURANT.open);
-  $("timePromise").textContent =
-    `Delivery ${RESTAURANT.deliveryMinutes[0]}–${RESTAURANT.deliveryMinutes[1]} min · Pickup ${RESTAURANT.pickupMinutes} min`;
   fillRestaurantInfo();
   restoreCart();
   renderCategories();
@@ -984,7 +1045,7 @@ function init() {
   renderOrderAgain();
   try {
     const d = JSON.parse(localStorage.getItem("counterdoor-details") || "null");
-    if (d) { $("nameInput").value = d.name || ""; $("phoneInput").value = d.phone || "";
+    if (d && (d.name || d.phone)) { $("savedDetailsNote").hidden = false; $("nameInput").value = d.name || ""; $("phoneInput").value = d.phone || "";
       $("addressInput").value = d.address || ""; $("unitInput").value = d.unit || "";
       $("postalInput").value = d.postal || ""; }
   } catch (e) { /* saved details are optional */ }
