@@ -845,3 +845,7 @@ mark{background:#fef08a;color:inherit;border-radius:2px;padding:0 1px}
 .info-block h2{font-size:19px;letter-spacing:-.01em}
 .panel legend{letter-spacing:-.01em}
 .cart-line-price,.item-price{letter-spacing:-.01em}
+
+/* App version (footer, very bottom) — bump on every publish */
+.app-version{margin:8px 0 0;font-size:12px;color:#a8a29e;font-variant-numeric:tabular-nums}
+body.has-cart-bar{padding-bottom:82px}
