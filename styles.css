@@ -923,3 +923,9 @@ button,.add-button,.row-stepper,.line-qty,.qty-stepper{
 /* Scroll chaining: contain only horizontally so vertical swipes
    starting on deals/tab bar scroll the page. */
 .deals-row,.category-nav{overscroll-behavior-x:contain;overscroll-behavior-y:auto}
+
+/* v1.13.0 click-reduction */
+.when-toggle{margin-top:6px}
+.when-toggle .toggle-btn{flex:1}
+.checkout-summary .line-qty{display:inline-flex;margin-top:6px}
+#codeInput[readonly]{background:#eef6f0;border-color:#b9d8c2;color:#14532d}

@@ -75,7 +75,7 @@ const MENU = [
 ];
 
 function spiceOptions() {
-  return [{ id: "spice", label: "Spice level", type: "single", required: true, choices: [
+  return [{ id: "spice", label: "Spice level", type: "single", required: true, defaultChoiceId: "medium", choices: [
     { id: "mild", label: "Mild", priceCents: 0 },
     { id: "medium", label: "Medium", priceCents: 0 },
     { id: "hot", label: "Hot", priceCents: 0 },
@@ -93,6 +93,8 @@ const state = {
   tipPercent: 15,
   view: "menu",
   phoneVerified: false,
+  verifiedPhoneDigits: "",
+  when: "asap",
   justAddedUpsell: null,
   search: "",
   deliveryDistanceKm: null, // set from address suggestion / location
@@ -299,11 +301,9 @@ function renderCart() {
       <span class="cart-line-price">${money(l.unitCents * l.qty)}</span>
     </li>`;
   $("cartLines").innerHTML = state.cart.map(lineHtml).join("");
-  $("summaryLines").innerHTML = state.cart.map((l) =>
-    `<li class="cart-line"><div class="cart-line-body">
-       <div class="cart-line-name">${l.qty} &times; ${esc(l.name)}</div>
-       ${l.detail ? `<div class="cart-line-detail">${esc(l.detail)}</div>` : ""}
-     </div><span class="cart-line-price">${money(l.unitCents * l.qty)}</span></li>`).join("");
+  /* Quantity steppers live in the checkout summary too, so changing a
+     quantity never needs an Edit-cart trip into the drawer. */
+  $("summaryLines").innerHTML = state.cart.map(lineHtml).join("");
 
   $("subtotalValue").textContent = money(t.subtotal);
   $("deliveryFeeRow").hidden = state.fulfilment !== "delivery";
@@ -343,7 +343,12 @@ function renderCart() {
   // Upsells: drinks/extras not already in cart
   const upsells = allItems().filter((i) => i.upsell &&
     (!state.cart.some((l) => l.itemId === i.id) || i.id === state.justAddedUpsell));
-  $("upsellBlock").hidden = t.count === 0 || upsells.length === 0;
+  /* Once a drink/extra is in the cart the meal is covered: hide the whole
+     upsell block instead of pushing more (less scroll, fewer decisions).
+     It stays briefly after an upsell add so "Added" is seen. */
+  const mealCovered = state.cart.some((l) => { const it = findItem(l.itemId); return it && it.upsell; });
+  $("upsellBlock").hidden = t.count === 0 || upsells.length === 0 ||
+    (mealCovered && !state.justAddedUpsell);
   $("upsellItems").innerHTML = upsells.slice(0, 3).map((i) => {
     const added = i.id === state.justAddedUpsell;
     return `<div class="upsell-item"><img class="upsell-thumb" src="${i.image}" alt="" width="44" height="44" loading="lazy" decoding="async"><span class="upsell-name">${esc(i.name)} <span class="muted">${money(i.priceCents)}</span></span>
@@ -365,7 +370,29 @@ function renderCart() {
 }
 
 /* ---------- item modal ---------- */
-let modalItem = null, modalQty = 1, lastFocus = null;
+let modalItem = null, modalQty = 1, lastFocus = null, modalReturnToDrawer = false;
+/* One-tap Add: dishes whose required choices all have a sensible default
+   (spice = Medium) add straight from the menu row. Tapping the dish itself
+   still opens options to change spice/extras. Items with a real required
+   choice and no default (pop flavour) still open the dialog. */
+function quickAddSelection(item) {
+  if (!item.options || !item.options.length) return { detail: "", unitCents: item.priceCents };
+  const labels = []; let extra = 0;
+  for (const group of item.options) {
+    if (!group.required) continue;
+    const choice = group.choices.find((c) => c.id === group.defaultChoiceId);
+    if (!choice) return null;
+    labels.push(choice.label); extra += choice.priceCents;
+  }
+  return { detail: labels.join(", "), unitCents: item.priceCents + extra };
+}
+function quickAdd(item) {
+  const sel = quickAddSelection(item);
+  if (!sel) { openItem(item); return false; }
+  addLine(item, 1, sel.detail, sel.unitCents);
+  if (sel.detail) showToast(`${item.name} (${sel.detail}) added. Tap the dish to change it.`);
+  return true;
+}
 function closeItemModal() {
   $("itemBackdrop").hidden = true;
   if (!$("cartDrawer").classList.contains("is-open")) document.body.classList.remove("no-scroll");
@@ -376,6 +403,7 @@ function openItem(item) {
   if (!RESTAURANT.open) { showToast("We are closed right now. You can still browse the menu."); return; }
   if (!item.options || item.options.length === 0) { addLine(item, 1, "", item.priceCents); return; }
   modalItem = item; modalQty = 1;
+  modalReturnToDrawer = $("cartDrawer").classList.contains("is-open");
   $("itemModalTitle").textContent = item.name;
   $("qtyValue").textContent = "1";
   $("itemModalBody").innerHTML =
@@ -464,28 +492,66 @@ function setFulfilment(value) {
 }
 
 /* ---------- phone verification (SMS seam) ---------- */
-let codeCooldownUntil = 0;
+let codeCooldownUntil = 0, codeAttempts = 0;
+const phoneDigits = () => $("phoneInput").value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+function setVerifiedUI() {
+  $("codeStatus").classList.remove("is-error");
+  $("codeStatus").textContent = "Phone verified.";
+  $("sendCodeButton").textContent = "Verified";
+  $("sendCodeButton").disabled = true;
+  $("verifyCodeButton").textContent = "Verified";
+  $("verifyCodeButton").disabled = true;
+  $("codeInput").readOnly = true;
+  delete $("placeOrderNote").dataset.error;
+}
+function clearVerifiedUI() {
+  state.phoneVerified = false; state.verifiedPhoneDigits = "";
+  $("sendCodeButton").textContent = "Send text code";
+  $("sendCodeButton").disabled = false;
+  $("verifyCodeButton").textContent = "Verify";
+  $("verifyCodeButton").disabled = false;
+  $("codeInput").readOnly = false;
+  $("codeInput").value = "";
+  $("codeRow").hidden = true;
+  $("codeStatus").textContent = "";
+  updatePlaceOrderButton();
+}
 function sendCode() {
+  if (state.phoneVerified) return;
   if (Date.now() < codeCooldownUntil) {
-    $("codeStatus").textContent = "Code already sent — wait a few seconds before asking for another.";
+    $("codeStatus").textContent = "Code already sent — type it in, it verifies by itself.";
+    if (!$("codeRow").hidden) $("codeInput").focus();
     return;
   }
-  const phone = $("phoneInput").value.trim();
-  if (phone.replace(/\D/g, "").length < 10) {
+  if (phoneDigits().length < 10) {
     $("codeStatus").textContent = "Enter a valid mobile number first.";
     $("codeStatus").classList.add("is-error");
     $("phoneInput").focus();
     return;
   }
   $("codeStatus").classList.remove("is-error");
-  /* TODO: call SMS provider via a server function and remove TEST_CODE. */
+  /* TODO: call SMS provider via a server function and remove TEST_CODE.
+     Real version: code check + attempt limits MUST be server-side
+     rate-limited; the client counter here is only UX. */
+  codeAttempts = 0;
   $("codeRow").hidden = false;
-  $("codeStatus").textContent = `Temporary test code: ${TEST_CODE} — real text codes coming with SMS setup.`;
+  $("codeInput").value = "";
+  $("codeStatus").textContent = `Temporary test code: ${TEST_CODE} — type it in and it verifies by itself. Real text codes coming with SMS setup.`;
   codeCooldownUntil = Date.now() + 30000;
   $("sendCodeButton").textContent = "Send code again";
   $("codeInput").focus();
 }
+function focusAfterVerify() {
+  /* Move straight to the next thing needed, no extra tap or scroll hunt. */
+  const missing = !$("nameInput").value.trim() ? $("nameInput")
+    : state.fulfilment === "delivery" && !$("addressInput").value.trim() ? $("addressInput")
+    : state.fulfilment === "delivery" && !$("postalInput").value.trim() ? $("postalInput")
+    : $("placeOrderButton");
+  missing.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  setTimeout(() => missing.focus({ preventScroll: true }), 300);
+}
 function verifyCode() {
+  if (state.phoneVerified) return;
   $("codeInput").value = $("codeInput").value.replace(/\D/g, "").slice(0, 6);
   if ($("codeInput").value.length < 6) {
     $("codeStatus").textContent = "Enter the 6-digit code from the text message.";
@@ -494,21 +560,29 @@ function verifyCode() {
     return;
   }
   if ($("codeInput").value !== TEST_CODE) {
-    $("codeStatus").textContent = `That code is not right. Temporary test code: ${TEST_CODE}.`;
+    codeAttempts += 1;
     $("codeStatus").classList.add("is-error");
+    if (codeAttempts >= 5) {
+      $("codeStatus").textContent = "Too many wrong tries. Wait a few seconds, then send a new code.";
+      codeCooldownUntil = Math.max(codeCooldownUntil, Date.now() + 10000);
+    } else {
+      $("codeStatus").textContent = `That code is not right. Temporary test code: ${TEST_CODE}.`;
+    }
     $("codeInput").select();
     return;
   }
-  $("codeStatus").classList.remove("is-error");
   state.phoneVerified = true;
+  state.verifiedPhoneDigits = phoneDigits();
+  /* Remember this device as verified for this number, so a returning
+     customer never re-verifies the same phone (planned: verify once). */
   try { localStorage.setItem("counterdoor-details", JSON.stringify({
     name: $("nameInput").value.trim(), phone: $("phoneInput").value.trim(),
     address: $("addressInput").value.trim(), unit: $("unitInput").value.trim(),
-    postal: $("postalInput").value.trim() })); } catch (e) { /* optional */ }
-  $("codeStatus").textContent = "Phone verified (test mode)."; delete $("placeOrderNote").dataset.error;
-  $("sendCodeButton").textContent = "Verified";
-  $("sendCodeButton").disabled = true;
+    postal: $("postalInput").value.trim(), verifiedPhone: state.verifiedPhoneDigits })); } catch (e) { /* optional */ }
+  setVerifiedUI();
   updatePlaceOrderButton();
+  announce("Phone verified.");
+  focusAfterVerify();
 }
 function updatePlaceOrderButton() {
   const btn = $("placeOrderButton");
@@ -596,12 +670,14 @@ function renderOrderAgain() {
 /* ---------- wiring ---------- */
 document.addEventListener("click", (e) => {
   const add = e.target.closest("[data-add]");
-  if (add) { openItem(findItem(add.dataset.add)); return; }
+  if (add) { quickAdd(findItem(add.dataset.add)); return; }
   const rowInc = e.target.closest("[data-row-inc]"), rowDec = e.target.closest("[data-row-dec]");
   if (rowInc) {
     const item = findItem(rowInc.dataset.rowInc);
-    if (item.options && item.options.length) openItem(item);
-    else addLine(item, 1, "", item.priceCents);
+    const lines = state.cart.filter((l) => l.itemId === item.id);
+    const last = lines[lines.length - 1];
+    if (last) addLine(item, 1, last.detail, last.unitCents); // same spice/extras, no dialog
+    else quickAdd(item);
     return;
   }
   if (rowDec) {
@@ -686,10 +762,13 @@ $("itemModalBody").addEventListener("input", updateModalButton);
 $("qtyMinus").addEventListener("click", () => { modalQty = Math.max(1, modalQty - 1); $("qtyValue").textContent = modalQty; updateModalButton(); });
 $("qtyPlus").addEventListener("click", () => { modalQty = Math.min(MAX_QTY, modalQty + 1); $("qtyValue").textContent = modalQty; updateModalButton(); });
 $("addToCartButton").addEventListener("click", () => {
-  const sel = modalSelection();
-  addLine(modalItem, modalQty, sel.detail, sel.unitCents);
+  const sel = modalSelection(), item = modalItem, qty = modalQty;
+  const backToDrawer = modalReturnToDrawer;
   closeItemModal();
-  openDrawer();
+  addLine(item, qty, sel.detail, sel.unitCents);
+  /* From the menu: stay on the menu (toast + cart bar) so adding the next
+     dish needs no drawer-close tap. From the drawer (upsell): go back. */
+  if (backToDrawer) openDrawer();
 });
 $("checkoutButton").addEventListener("click", () => {
   if (cartTotals().count === 0) { announce("Your cart is empty. Add something from the menu first."); $("browseMenuButton").focus(); return; }
@@ -698,19 +777,62 @@ $("checkoutButton").addEventListener("click", () => {
 $("backToMenu").addEventListener("click", () => showView("menu"));
 document.querySelectorAll('input[name="fulfilment"]').forEach((r) =>
   r.addEventListener("change", () => setFulfilment(r.value)));
-$("whenSelect").addEventListener("change", (e) => {
-  $("scheduleField").hidden = e.target.value !== "scheduled";
-  if (e.target.value === "scheduled") {
+function setWhen(value) {
+  state.when = value;
+  document.querySelectorAll("[data-when]").forEach((b) => {
+    const active = b.dataset.when === value;
+    b.classList.toggle("is-active", active);
+    b.setAttribute("aria-pressed", String(active));
+  });
+  $("scheduleField").hidden = value !== "scheduled";
+  if (value === "scheduled") {
     const input = $("scheduleInput");
-    const now = new Date(), max = new Date(Date.now() + RESTAURANT.scheduleMaxDays * 864e5);
     const fmt = (d) => { const pad = (n) => String(n).padStart(2, "0");
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    const now = new Date(), max = new Date(Date.now() + RESTAURANT.scheduleMaxDays * 864e5);
     input.min = fmt(now); input.max = fmt(max);
+    /* Prefill a sensible slot (45 min out, rounded up to :00/:15/:30/:45)
+       so most people never open the picker at all. */
+    if (!input.value || new Date(input.value) < now) {
+      const slot = new Date(Date.now() + 45 * 60000);
+      slot.setMinutes(Math.ceil(slot.getMinutes() / 15) * 15, 0, 0);
+      input.value = fmt(slot);
+    }
   }
-});
+}
+document.querySelectorAll("[data-when]").forEach((b) =>
+  b.addEventListener("click", () => setWhen(b.dataset.when)));
 $("sendCodeButton").addEventListener("click", sendCode);
 $("phoneInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendCode(); } });
 $("codeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); verifyCode(); } });
+/* Auto-verify: the moment the full correct code is in — typed, pasted, or
+   autofilled — it verifies itself. No Verify tap needed (button stays as
+   a fallback). Wrong full code shows an error and can be corrected. */
+$("codeInput").addEventListener("input", (e) => {
+  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+  if (e.target.value.length === 6 && !state.phoneVerified) verifyCode();
+  else if (e.target.value.length < 6 && $("codeStatus").classList.contains("is-error")) {
+    $("codeStatus").classList.remove("is-error");
+    $("codeStatus").textContent = "Type the 6-digit code — it verifies by itself.";
+  }
+});
+$("phoneInput").addEventListener("input", () => {
+  if (state.phoneVerified && phoneDigits() !== state.verifiedPhoneDigits) clearVerifiedUI();
+});
+/* Enter moves to the next field instead of doing nothing / submitting. */
+const ENTER_NEXT = { addressInput: "postalInput", unitInput: "postalInput",
+  postalInput: "nameInput", notesInput: "nameInput", nameInput: "phoneInput" };
+Object.entries(ENTER_NEXT).forEach(([from, to]) => {
+  $(from).addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    if (from === "addressInput" && !$("addressSuggestions").hidden) return; // suggestion pick handles Enter
+    e.preventDefault(); $(to).focus();
+  });
+});
+$("postalInput").addEventListener("input", (e) => {
+  const raw = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  e.target.value = raw.length > 3 ? raw.slice(0, 3) + " " + raw.slice(3) : raw;
+});
 let trackingStep = 0;
 function setFieldError(input, errorEl, message) {
   input.setAttribute("aria-invalid", message ? "true" : "false");
@@ -737,7 +859,7 @@ function validateCheckout() {
       check($("addressInput"), $("addressError"), `That address is about ${state.deliveryDistanceKm.toFixed(1)} km away, outside our delivery area. Choose pickup, or call us and we will see what we can do.`);
     else $("postalInput").removeAttribute("aria-invalid");
   }
-  if ($("whenSelect").value === "scheduled") {
+  if (state.when === "scheduled") {
     const v = $("scheduleInput").value;
     const when = v ? new Date(v) : null;
     if (!when || when < new Date() || when > new Date(Date.now() + RESTAURANT.scheduleMaxDays * 864e5))
@@ -764,16 +886,18 @@ $("placeOrderButton").addEventListener("click", () => {
     openDrawer(); return;
   }
   if (!state.phoneVerified) {
-    $("placeOrderNote").textContent = "Verify your phone number first — use the temporary test code above.";
+    /* One tap does the next step: if the number is ready, send the code
+       right here instead of just pointing at the phone field. */
+    $("placeOrderNote").textContent = "One quick step: we sent a code to your phone — type it in and it verifies by itself.";
     $("phoneInput").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
-    setTimeout(() => $("phoneInput").focus({ preventScroll: true }), 350);
+    setTimeout(() => { if (phoneDigits().length >= 10) sendCode(); else $("phoneInput").focus({ preventScroll: true }); }, 350);
     return;
   }
   if (!validateCheckout()) {
     $("placeOrderNote").dataset.error = "1"; $("placeOrderNote").textContent = "Check the highlighted fields above.";
     return;
   }
-  if (!RESTAURANT.open && $("whenSelect").value !== "scheduled") {
+  if (!RESTAURANT.open && state.when !== "scheduled") {
     $("placeOrderNote").textContent = "We are closed right now. Schedule your order for later, or call us.";
     return;
   }
@@ -787,7 +911,7 @@ $("placeOrderButton").addEventListener("click", () => {
     localStorage.setItem("counterdoor-details", JSON.stringify({
       name: $("nameInput").value.trim(), phone: $("phoneInput").value.trim(),
       address: $("addressInput").value.trim(), unit: $("unitInput").value.trim(),
-      postal: $("postalInput").value.trim(),
+      postal: $("postalInput").value.trim(), verifiedPhone: state.verifiedPhoneDigits,
     }));
     localStorage.setItem("counterdoor-last-order", JSON.stringify({
       summary: state.cart.map((l) => `${l.qty} × ${l.name}${l.detail ? " (" + l.detail + ")" : ""}`).join(", ") +
@@ -796,7 +920,7 @@ $("placeOrderButton").addEventListener("click", () => {
       lines: state.cart.map((l) => ({ itemId: l.itemId, qty: l.qty, detail: l.detail, unitCents: l.unitCents })),
     }));
   } catch (e) { /* remembered device is optional */ }
-  const schedNote = $("whenSelect").value === "scheduled" && $("scheduleInput").value
+  const schedNote = state.when === "scheduled" && $("scheduleInput").value
     ? " · Scheduled for " + new Date($("scheduleInput").value).toLocaleString("en-CA",
         { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
     : "";
@@ -889,7 +1013,10 @@ function pickSuggestion(i) {
     setDeliveryDistance(distanceKm(RESTAURANT.lat, RESTAURANT.lon, coords[1], coords[0]), false);
   else estimateFromPostal();
   closeSuggestions();
-  $("unitInput").focus();
+  /* Unit is optional: jump to the next field actually needed. */
+  const next = !$("nameInput").value.trim() ? $("nameInput")
+    : !$("phoneInput").value.trim() ? $("phoneInput") : $("sendCodeButton");
+  next.focus();
 }
 async function fetchSuggestions(q) {
   if (addressCache[q]) { showSuggestions(addressCache[q]); return; }
@@ -988,22 +1115,15 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault(); first.focus();
   }
 });
-$("stickyPlaceButton").addEventListener("click", () => {
-  const btn = $("placeOrderButton");
-  if (!btn.classList.contains("is-blocked")) { btn.click(); return; }
-  if (!state.phoneVerified) {
-    $("phoneInput").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
-    setTimeout(() => $("phoneInput").focus({ preventScroll: true }), 350);
-  } else { openDrawer(); }
-});
-$("editCartButton").addEventListener("click", openDrawer);
+$("stickyPlaceButton").addEventListener("click", () => $("placeOrderButton").click());
+if ($("editCartButton")) $("editCartButton").addEventListener("click", openDrawer);
 function walletPay(name) {
   const note = $("paymentNote");
   if (cartTotals().count === 0) { note.textContent = "Your cart is empty — add something from the menu first."; return; }
   if (!state.phoneVerified) {
-    note.textContent = `Verify your phone number first, then ${name} can complete the order.`;
+    note.textContent = `One quick step: type the code we sent, then ${name} can complete the order.`;
     $("phoneInput").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
-    setTimeout(() => $("phoneInput").focus({ preventScroll: true }), 350);
+    setTimeout(() => { if (phoneDigits().length >= 10) sendCode(); else $("phoneInput").focus({ preventScroll: true }); }, 350);
     return;
   }
   /* Real wallets need Stripe + domain verification. Test build: clear
@@ -1040,10 +1160,17 @@ function validateCardIfUsed() {
 $("cardNumberInput").addEventListener("input", (e) => {
   const digits = e.target.value.replace(/\D/g, "").slice(0, 19);
   e.target.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+  const complete = digits.length === 16 || (digits.length === 15 && /^3[47]/.test(digits));
+  if (complete) $("cardExpiryInput").focus(); // no tap to the next field
 });
 $("cardExpiryInput").addEventListener("input", (e) => {
   const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
   e.target.value = digits.length > 2 ? digits.slice(0,2) + " / " + digits.slice(2) : digits;
+  if (digits.length === 4) $("cardCvcInput").focus();
+});
+$("cardCvcInput").addEventListener("input", (e) => {
+  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+  if (e.target.value.length === 3) $("placeOrderButton").focus();
 });
 ["cardNumberInput","cardExpiryInput","cardCvcInput"].forEach((id) =>
   $(id).addEventListener("blur", validateCardIfUsed));
@@ -1125,7 +1252,13 @@ function init() {
     const d = JSON.parse(localStorage.getItem("counterdoor-details") || "null");
     if (d && (d.name || d.phone)) { $("savedDetailsNote").hidden = false; $("nameInput").value = d.name || ""; $("phoneInput").value = d.phone || "";
       $("addressInput").value = d.address || ""; $("unitInput").value = d.unit || "";
-      $("postalInput").value = d.postal || ""; }
+      $("postalInput").value = d.postal || "";
+      /* Same number verified before on this device: skip verification. */
+      if (d.verifiedPhone && phoneDigits() === d.verifiedPhone) {
+        state.phoneVerified = true; state.verifiedPhoneDigits = d.verifiedPhone;
+        setVerifiedUI();
+        $("codeStatus").textContent = "Phone verified on this device.";
+      } }
   } catch (e) { /* saved details are optional */ }
   renderTracking(0);
   renderStars(0);

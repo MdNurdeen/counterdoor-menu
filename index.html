@@ -111,7 +111,7 @@
       <a class="btn btn-secondary" id="directionsLink" href="#" target="_blank" rel="noopener">Get directions</a>
     </div>
     <p class="powered">Ordering powered by CounterDoor &middot; Demo build: sample menu, test code, and test payments &mdash; no real orders yet.</p>
-    <p class="app-version">App version 1.12.0</p>
+    <p class="app-version">App version 1.13.0</p>
   </section>
 </main>
 
@@ -199,13 +199,14 @@
           <label class="choice"><input type="radio" name="fulfilment" value="delivery" checked> Delivery</label>
           <label class="choice"><input type="radio" name="fulfilment" value="pickup"> Pickup</label>
         </div>
-        <label class="field">
-          <span>When</span>
-          <select id="whenSelect">
-            <option value="asap">As soon as possible</option>
-            <option value="scheduled">Schedule for later (pay now)</option>
-          </select>
-        </label>
+        <div class="field">
+          <span id="whenLabel">When</span>
+          <div class="fulfilment-toggle when-toggle" role="group" aria-labelledby="whenLabel">
+            <button type="button" aria-pressed="true" data-when="asap" class="toggle-btn is-active">As soon as possible</button>
+            <button type="button" aria-pressed="false" data-when="scheduled" class="toggle-btn">Schedule for later</button>
+          </div>
+          <p class="field-note">Scheduled orders are paid now.</p>
+        </div>
         <label class="field" id="scheduleField" hidden>
           <span>Date and time (up to 3 days ahead)</span>
           <input type="datetime-local" id="scheduleInput">
@@ -253,7 +254,7 @@
           <button type="button" class="btn btn-secondary" id="verifyCodeButton">Verify</button>
         </div>
         <p class="field-error" id="detailsError" role="alert" hidden></p>
-        <p class="field-note">Tap &ldquo;Send text code&rdquo; and we will text a 6-digit code to this number. Type it in to confirm it is really you. No password, no account to create.</p>
+        <p class="field-note">Tap &ldquo;Send text code&rdquo; and we will text a 6-digit code to this number. Type it in and it verifies by itself. No password, no account to create.</p>
         <p class="test-note" id="testCodeNote">Temporary test code: <strong>123456</strong> &mdash; real text codes coming with SMS setup.</p>
       </fieldset>
 
@@ -280,7 +281,6 @@
         <div class="total-row" id="sumTipRow"><span>Driver tip</span><span id="sumTip">$0.00</span></div>
         <div class="total-row total-grand"><span>Total</span><span id="sumTotal">$0.00</span></div>
       </div>
-      <button type="button" class="text-button summary-edit" id="editCartButton">Edit cart</button>
     </aside>
 
     <fieldset class="panel payment-panel">
