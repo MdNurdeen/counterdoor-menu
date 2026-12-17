@@ -849,3 +849,34 @@ mark{background:#fef08a;color:inherit;border-radius:2px;padding:0 1px}
 /* App version (footer, very bottom) — bump on every publish */
 .app-version{margin:8px 0 0;font-size:12px;color:#a8a29e;font-variant-numeric:tabular-nums}
 body.has-cart-bar{padding-bottom:82px}
+
+/* v1.10.1: payment is the final checkout step, below order summary.
+   Desktop: details left, summary sticky right, payment under details.
+   Phone/tablet: single column in DOM order details -> summary -> payment. */
+.checkout-main{grid-column:1;grid-row:1;min-width:0}
+.checkout-summary{grid-column:2;grid-row:1/span 2}
+.payment-panel{grid-column:1;grid-row:2;min-width:0;margin-bottom:0}
+.place-order-block{margin-top:16px}
+.place-order-block .btn{min-height:52px}
+@media(max-width:899px){
+  .checkout-main,.checkout-summary,.payment-panel{grid-column:1;grid-row:auto}
+  .payment-panel{margin-bottom:0}
+}
+/* v1.10.1: rapid taps on Add / plus / minus must not double-tap zoom.
+   manipulation keeps pinch zoom (accessibility) but removes double-tap
+   zoom + tap delay on controls. Category bar keeps its pan-x rule. */
+button,a:not(.category-link),input,select,textarea,label,.choice,.tip-btn,.add-button,.row-stepper,.row-stepper button,.line-qty button,.qty-stepper button,.toggle-btn,.chip-btn,.star-btn{
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+button,.add-button,.row-stepper,.line-qty,.qty-stepper{
+  user-select:none;-webkit-user-select:none;
+}
+
+/* v1.11.0 ten-loop pass */
+.brand{min-height:44px}
+.app-version{color:#78716c}
+:root{--faint:#78716c}
+.card-row .field>span{min-height:2.6em}
+#placeOrderButton,.payment-panel{scroll-margin-bottom:120px}
+@media(max-width:560px){.card-row .field>span{min-height:0}}

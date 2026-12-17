@@ -21,7 +21,14 @@ const RESTAURANT = {
   open: true,
   pickupMinutes: 20,
   deliveryMinutes: [35, 45],
-  deliveryFeeCents: 399,
+  /* Delivery fee (owner-set in restaurant app, behind owner access):
+     base fee covers up to includedKm, then perKmCents per extra km
+     (started km). Sample values only. */
+  deliveryBaseFeeCents: 500,
+  deliveryIncludedKm: 3,
+  deliveryPerKmCents: 100,
+  deliveryMaxKm: 20,
+  lat: 44.6425, lon: -63.5780, /* sample restaurant location */
   minimumDeliveryCents: 2000,
   taxRate: 0.15, // Nova Scotia HST
   scheduleMaxDays: 3,
@@ -88,6 +95,8 @@ const state = {
   phoneVerified: false,
   justAddedUpsell: null,
   search: "",
+  deliveryDistanceKm: null, // set from address suggestion / location
+  deliveryDistanceEstimated: false,
 };
 const $ = (id) => document.getElementById(id);
 const money = (cents) => "$" + (cents / 100).toFixed(2);
@@ -209,12 +218,51 @@ function renderMenu() {
 }
 
 /* ---------- cart ---------- */
+function deliveryFeeForKm(km) {
+  if (km == null || !isFinite(km)) return null;
+  const extraKm = Math.max(0, Math.ceil(km - RESTAURANT.deliveryIncludedKm));
+  return RESTAURANT.deliveryBaseFeeCents + extraKm * RESTAURANT.deliveryPerKmCents;
+}
+function distanceKm(lat1, lon1, lat2, lon2) {
+  const R = 6371, rad = (d) => d * Math.PI / 180;
+  const a = Math.sin(rad(lat2-lat1)/2)**2 +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2-lon1)/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+function setDeliveryDistance(km, estimated) {
+  state.deliveryDistanceKm = km == null ? null : Math.round(km * 10) / 10;
+  state.deliveryDistanceEstimated = !!estimated;
+  const note = $("areaNote");
+  if (note) {
+    if (state.deliveryDistanceKm == null)
+      note.textContent = `Delivery fee depends on distance: ${money(RESTAURANT.deliveryBaseFeeCents)} covers the first ${RESTAURANT.deliveryIncludedKm} km, then ${money(RESTAURANT.deliveryPerKmCents)} per extra km. Enter your address to see your exact fee before you pay.`;
+    else if (state.deliveryDistanceKm > RESTAURANT.deliveryMaxKm)
+      note.textContent = `That address is about ${state.deliveryDistanceKm.toFixed(1)} km away, outside our delivery area. Choose pickup, or call us and we will see what we can do.`;
+    else
+      note.textContent = `About ${state.deliveryDistanceKm.toFixed(1)} km away${estimated ? " (estimated from postal code)" : ""} — delivery fee ${money(deliveryFeeForKm(state.deliveryDistanceKm))}, shown in your total before you pay.`;
+  }
+  renderCart();
+}
+/* Sample postal-area distances (km) when no exact coordinates are known.
+   Real system geocodes the address server-side. */
+const POSTAL_KM = { B3H:2, B3J:1, B3K:3, B3L:4, B3M:6, B3N:8, B3P:5, B3S:10, B3T:12, B3V:14, B3W:9, B3X:11, B3Y:13, B3Z:15, B4A:9, B4B:11, B4C:13, B4E:16, B4G:18, B4H:17 };
+function estimateFromPostal() {
+  if (state.deliveryDistanceKm != null && !state.deliveryDistanceEstimated) return;
+  const postal = ($("postalInput").value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const addr = ($("addressInput").value || "").trim();
+  const km = POSTAL_KM[postal.slice(0,3)];
+  if (addr && km != null) setDeliveryDistance(km, true);
+  else if (state.deliveryDistanceEstimated) setDeliveryDistance(null, false);
+}
 function cartTotals() {
   const subtotal = state.cart.reduce((sum, l) => sum + l.unitCents * l.qty, 0);
-  const deliveryFee = state.fulfilment === "delivery" && subtotal > 0 ? RESTAURANT.deliveryFeeCents : 0;
+  const feeKnown = state.fulfilment === "delivery" && state.deliveryDistanceKm != null &&
+    state.deliveryDistanceKm <= RESTAURANT.deliveryMaxKm;
+  const deliveryFee = state.fulfilment === "delivery" && subtotal > 0 && feeKnown
+    ? deliveryFeeForKm(state.deliveryDistanceKm) : 0;
   const tax = Math.round((subtotal + deliveryFee) * RESTAURANT.taxRate);
   const tip = state.fulfilment === "delivery" ? Math.round(subtotal * state.tipPercent / 100) : 0;
-  return { subtotal, deliveryFee, tax, tip, total: subtotal + deliveryFee + tax + tip,
+  return { subtotal, deliveryFee, deliveryFeeKnown: feeKnown, tax, tip, total: subtotal + deliveryFee + tax + tip,
            count: state.cart.reduce((n, l) => n + l.qty, 0) };
 }
 function addLine(item, qty, detail, unitCents) {
@@ -260,7 +308,15 @@ function renderCart() {
 
   $("subtotalValue").textContent = money(t.subtotal);
   $("deliveryFeeRow").hidden = state.fulfilment !== "delivery";
-  $("deliveryFeeValue").textContent = money(t.deliveryFee);
+  const feeLabel = t.deliveryFeeKnown
+    ? `Delivery (${state.deliveryDistanceKm.toFixed(1)} km${state.deliveryDistanceEstimated ? ", est." : ""})`
+    : "Delivery fee";
+  $("deliveryFeeLabel").textContent = feeLabel;
+  $("deliveryFeeValue").textContent = t.deliveryFeeKnown ? money(t.deliveryFee) : "By distance at checkout";
+  const feeNote = $("deliveryFeeNote");
+  if (feeNote) feeNote.textContent = state.fulfilment === "delivery" && !t.deliveryFeeKnown && t.count > 0
+    ? `Delivery fee is based on distance (${money(RESTAURANT.deliveryBaseFeeCents)} for the first ${RESTAURANT.deliveryIncludedKm} km, then ${money(RESTAURANT.deliveryPerKmCents)}/km) and is added once you enter your address at checkout. Total above does not include it yet.`
+    : "";
   $("taxValue").textContent = money(t.tax);
   $("tipRow").hidden = state.fulfilment !== "delivery";
   $("tipValue").textContent = money(t.tip);
@@ -298,7 +354,8 @@ function renderCart() {
   // Checkout summary mirrors the cart — full price early, no surprises.
   $("sumSubtotal").textContent = money(t.subtotal);
   $("sumDeliveryRow").hidden = state.fulfilment !== "delivery";
-  $("sumDelivery").textContent = money(t.deliveryFee);
+  $("sumDeliveryLabel").textContent = feeLabel;
+  $("sumDelivery").textContent = t.deliveryFeeKnown ? money(t.deliveryFee) : "Enter address";
   $("sumTax").textContent = money(t.tax);
   $("sumTipRow").hidden = state.fulfilment !== "delivery";
   $("sumTip").textContent = money(t.tip);
@@ -367,6 +424,7 @@ function flashAdded(itemId) {
 
 /* ---------- drawer / views ---------- */
 function openDrawer() {
+  $("addedToast").hidden = true; clearTimeout(toastTimer);
   lastFocus = document.activeElement;
   $("drawerBackdrop").hidden = false;
   $("cartDrawer").classList.add("is-open");
@@ -385,6 +443,7 @@ function closeDrawer() {
   if (wasOpen && lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
 }
 function showView(name) {
+  $("addedToast").hidden = true; clearTimeout(toastTimer);
   state.view = name;
   document.querySelector("main").hidden = name !== "menu";
   renderCart();
@@ -406,7 +465,12 @@ function setFulfilment(value) {
 }
 
 /* ---------- phone verification (SMS seam) ---------- */
+let codeCooldownUntil = 0;
 function sendCode() {
+  if (Date.now() < codeCooldownUntil) {
+    $("codeStatus").textContent = "Code already sent — wait a few seconds before asking for another.";
+    return;
+  }
   const phone = $("phoneInput").value.trim();
   if (phone.replace(/\D/g, "").length < 10) {
     $("codeStatus").textContent = "Enter a valid mobile number first.";
@@ -418,6 +482,7 @@ function sendCode() {
   /* TODO: call SMS provider via a server function and remove TEST_CODE. */
   $("codeRow").hidden = false;
   $("codeStatus").textContent = `Temporary test code: ${TEST_CODE} — real text codes coming with SMS setup.`;
+  codeCooldownUntil = Date.now() + 30000;
   $("sendCodeButton").textContent = "Send code again";
   $("codeInput").focus();
 }
@@ -441,7 +506,7 @@ function verifyCode() {
     name: $("nameInput").value.trim(), phone: $("phoneInput").value.trim(),
     address: $("addressInput").value.trim(), unit: $("unitInput").value.trim(),
     postal: $("postalInput").value.trim() })); } catch (e) { /* optional */ }
-  $("codeStatus").textContent = "Phone verified (test mode).";
+  $("codeStatus").textContent = "Phone verified (test mode)."; delete $("placeOrderNote").dataset.error;
   $("sendCodeButton").textContent = "Verified";
   $("sendCodeButton").disabled = true;
   updatePlaceOrderButton();
@@ -459,9 +524,10 @@ function updatePlaceOrderButton() {
     : "Place test order — no payment taken";
   const sticky = $("stickyPlaceButton");
   if (sticky) { sticky.textContent = btn.textContent; sticky.classList.toggle("is-blocked", btn.classList.contains("is-blocked")); }
-  $("placeOrderNote").textContent = state.phoneVerified
-    ? "Test mode: placing this order takes no payment and sends nothing to the restaurant."
-    : "Use the temporary test code above to unlock the test order flow.";
+  if (!$("placeOrderNote").dataset.error)
+    $("placeOrderNote").textContent = state.phoneVerified
+      ? "Test mode: placing this order takes no payment and sends nothing to the restaurant."
+      : "Use the temporary test code above to unlock the test order flow.";
 }
 
 /* ---------- tracking ---------- */
@@ -580,7 +646,12 @@ document.addEventListener("click", (e) => {
   const star = e.target.closest("[data-star]");
   if (star) { renderStars(Number(star.dataset.star)); return; }
 });
-$("searchInput").addEventListener("input", (e) => { state.search = e.target.value; renderMenu(); });
+let searchTimer = null;
+$("searchInput").addEventListener("input", (e) => {
+  state.search = e.target.value;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(renderMenu, 120);
+});
 function clearSearch() { state.search = ""; $("searchInput").value = ""; renderMenu(); $("searchInput").focus(); }
 $("searchClear").addEventListener("click", clearSearch);
 $("clearSearchButton").addEventListener("click", clearSearch);
@@ -663,6 +734,8 @@ function validateCheckout() {
       check($("postalInput"), $("addressError"), "That postal code does not look right. Example: B3K 1A1.");
     else if (!postal.startsWith("B"))
       check($("postalInput"), $("addressError"), "That postal code is outside our delivery area. Choose pickup, or call us and we will see what we can do.");
+    else if (state.deliveryDistanceKm != null && state.deliveryDistanceKm > RESTAURANT.deliveryMaxKm)
+      check($("addressInput"), $("addressError"), `That address is about ${state.deliveryDistanceKm.toFixed(1)} km away, outside our delivery area. Choose pickup, or call us and we will see what we can do.`);
     else $("postalInput").removeAttribute("aria-invalid");
   }
   if ($("whenSelect").value === "scheduled") {
@@ -676,6 +749,8 @@ function validateCheckout() {
 }
 ["nameInput","addressInput","postalInput","scheduleInput"].forEach((id) =>
   $(id).addEventListener("input", () => $(id).removeAttribute("aria-invalid")));
+$("postalInput").addEventListener("input", estimateFromPostal);
+$("addressInput").addEventListener("blur", estimateFromPostal);
 $("phoneInput").addEventListener("blur", () => {
   const digits = $("phoneInput").value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
   if (digits.length === 10)
@@ -695,17 +770,17 @@ $("placeOrderButton").addEventListener("click", () => {
     setTimeout(() => $("phoneInput").focus({ preventScroll: true }), 350);
     return;
   }
-  if (!validateCardIfUsed()) {
-    $("placeOrderNote").textContent = "Check the card details, or clear them to use a wallet.";
-    $("cardNumberInput").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  if (!validateCheckout()) {
+    $("placeOrderNote").dataset.error = "1"; $("placeOrderNote").textContent = "Check the highlighted fields above.";
     return;
   }
   if (!RESTAURANT.open && $("whenSelect").value !== "scheduled") {
     $("placeOrderNote").textContent = "We are closed right now. Schedule your order for later, or call us.";
     return;
   }
-  if (!validateCheckout()) {
-    $("placeOrderNote").textContent = "Check the highlighted fields above.";
+  if (!validateCardIfUsed()) {
+    $("placeOrderNote").dataset.error = "1"; $("placeOrderNote").textContent = "Check the card details, or clear them to use a wallet.";
+    $("cardNumberInput").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     return;
   }
   const t = cartTotals();
@@ -761,9 +836,10 @@ $("starRow").addEventListener("keydown", (e) => {
   if (btn) btn.focus();
 });
 $("submitRatingButton").addEventListener("click", () => {
-  $("ratingStatus").textContent = selectedStars
-    ? "Thanks. Ratings connect with the live order system."
-    : "Tap a star first, then send your rating.";
+  if (!selectedStars) { $("ratingStatus").textContent = "Tap a star first, then send your rating."; return; }
+  $("ratingStatus").textContent = "Thanks. Ratings connect with the live order system.";
+  $("submitRatingButton").disabled = true;
+  $("submitRatingButton").textContent = "Rating sent";
 });
 $("messageRestaurantButton").addEventListener("click", () => {
   $("trackingStatus").textContent = "Messaging connects with the live order system and text messages.";
@@ -809,6 +885,10 @@ function pickSuggestion(i) {
   if (p.postcode) $("postalInput").value = p.postcode;
   $("addressInput").removeAttribute("aria-invalid");
   $("addressStatus").textContent = p.city ? `${p.city}${p.postcode ? " · " + p.postcode : ""}` : "";
+  const coords = f.geometry && f.geometry.coordinates;
+  if (coords && coords.length === 2)
+    setDeliveryDistance(distanceKm(RESTAURANT.lat, RESTAURANT.lon, coords[1], coords[0]), false);
+  else estimateFromPostal();
   closeSuggestions();
   $("unitInput").focus();
 }
@@ -838,6 +918,7 @@ async function fetchSuggestions(q) {
   }
 }
 $("addressInput").addEventListener("input", (e) => {
+  if (state.deliveryDistanceKm != null && !state.deliveryDistanceEstimated) setDeliveryDistance(null, false);
   const q = e.target.value.trim();
   clearTimeout(addressTimer);
   if (q.length < 3) { closeSuggestions(); return; }
@@ -1012,12 +1093,12 @@ showView = function (name) {
 function fillRestaurantInfo() {
   const terms = $("deliveryTerms");
   if (terms) terms.textContent =
-    `${money(RESTAURANT.deliveryFeeCents)} delivery · ${money(RESTAURANT.minimumDeliveryCents)} minimum · No service fee`;
+    `Delivery from ${money(RESTAURANT.deliveryBaseFeeCents)} (first ${RESTAURANT.deliveryIncludedKm} km, then ${money(RESTAURANT.deliveryPerKmCents)}/km) · ${money(RESTAURANT.minimumDeliveryCents)} minimum · No service fee`;
   const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
   set("infoAddress", RESTAURANT.address);
   set("infoHours", `Open today ${RESTAURANT.hoursToday}`);
   set("infoArea", `Delivery: ${RESTAURANT.deliveryArea}. Area is checked before payment.`);
-  set("infoFees", `${money(RESTAURANT.deliveryFeeCents)} delivery fee · ${money(RESTAURANT.minimumDeliveryCents)} minimum · 15% HST shown in your total before you pay.`);
+  set("infoFees", `Delivery fee depends on distance: ${money(RESTAURANT.deliveryBaseFeeCents)} covers the first ${RESTAURANT.deliveryIncludedKm} km, then ${money(RESTAURANT.deliveryPerKmCents)} per extra km. Your exact fee is shown in the total before you pay. ${money(RESTAURANT.minimumDeliveryCents)} minimum · 15% HST shown in your total.`);
   const call = $("callRestaurantLink");
   if (call) { call.href = RESTAURANT.phoneHref; call.setAttribute("aria-label", `Call ${RESTAURANT.name} at ${RESTAURANT.phoneDisplay}`); }
   const callText = $("callRestaurantText");
