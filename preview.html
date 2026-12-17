@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Preview design v2 — Order, Punjabi Kitchen</title>
 <meta name="description" content="Order direct from Punjabi Kitchen. Pickup and delivery, same prices as in store.">
-<meta name="theme-color" content="#f7f4ee">
+<meta name="theme-color" content="#fafaf9">
 <script>
 /* Preview v2 theme — priority order (Noor, Dec 17 2026):
    1. Host restaurant website theme, when passed. The ordering page is
@@ -41,7 +41,7 @@
     document.documentElement.dataset.themeSource =
       hostTheme ? "host" : pref !== "auto" ? "manual" : "phone";
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#171613" : "#f7f4ee");
+    if (meta) meta.setAttribute("content", dark ? "#1c1917" : "#fafaf9");
     document.querySelectorAll("[data-theme-choice]").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.themeChoice === pref));
     });
@@ -79,7 +79,7 @@
    markup hooks, ids and generated class names are unchanged from v1.15.0;
    only this stylesheet and preview labelling differ.
 
-   Design language: a printed-menu feel done properly — warm paper ground,
+   Design language: a printed-menu feel done properly — v1.15.0 palette on a stone ground,
    charcoal ink, forest green reserved for "tap this", serif display for
    the restaurant name and section heads, one spacing rhythm (4/8/12/16/
    24/32), one type scale (12/13/14/15.5/17/22/28), one radius set
@@ -87,33 +87,35 @@
    boxes-within-boxes. No webfonts: system stacks only, for speed. */
 
 :root{
-  --paper:#f7f4ee;
-  --surface:#fffdf9;
-  --ink:#23211d;
-  --ink-2:#55524b;
-  --ink-3:#716c5f;
-  --line:#e4ded2;
-  --line-strong:#d3ccbd;
-  --green:#1d5c3a;
-  --green-deep:#14452b;
-  --green-tint:#e7f0e9;
-  --charcoal:#26241f;
-  --amber-bg:#fdf3e0; --amber-ink:#7a5410; --amber-line:#ecd9ac;
-  --red:#b3261e; --red-bg:#fbeae8;
-  --ok-ink:#1d5c3a; --ok-bg:#e7f0e9;
-  --info-bg:#eef0ea; --info-ink:#454a41;
+  /* Fallback palette = live v1.15.0 exactly (Noor, Dec 17 2026): inside a
+     restaurant site their colours win; standalone, ours match v1.15. */
+  --paper:#fafaf9;
+  --surface:#ffffff;
+  --ink:#1c1917;
+  --ink-2:#57534e;
+  --ink-3:#78716c;
+  --line:#e7e5e4;
+  --line-strong:#d6d3d1;
+  --green:#166534;
+  --green-deep:#14532d;
+  --green-tint:#f0fdf4;
+  --charcoal:#1c1917;
+  --amber-bg:#fdf6e9; --amber-ink:#7c4a00; --amber-line:#f3e2bd;
+  --red:#b42318; --red-bg:#fef2f2;
+  --ok-ink:#14532d; --ok-bg:#f0fdf4;
+  --info-bg:#f5f5f4; --info-ink:#44403c;
   --gutter:16px;
   --header-h:54px;
   --r-input:10px; --r-card:14px; --r-sheet:18px;
-  --shadow-sheet:0 -12px 40px rgba(35,33,29,.22);
-  --shadow-drawer:-16px 0 44px rgba(35,33,29,.24);
-  --shadow-bar:0 10px 28px rgba(20,69,43,.34);
-  --green-text:#1d5c3a;
-  --chip-bg:#ece7da; --skeleton:#e9e3d5;
-  --header-bg:rgba(247,244,238,.94); --sticky-bg:rgba(255,253,249,.96);
-  --hover-bg:rgba(35,33,29,.05); --hover-bg-2:rgba(35,33,29,.12);
-  --mark-bg:#f3e2ac; --disabled-bg:#b9beb4;
-  --toast-bg:#26241f; --toast-ink:#f7f4ee;
+  --shadow-sheet:0 -12px 40px rgba(28,25,23,.22);
+  --shadow-drawer:-16px 0 44px rgba(28,25,23,.24);
+  --shadow-bar:0 10px 28px rgba(20,83,45,.34);
+  --green-text:#166534;
+  --chip-bg:#f0efed; --skeleton:#eceae7;
+  --header-bg:rgba(250,250,249,.94); --sticky-bg:rgba(255,255,255,.96);
+  --hover-bg:rgba(28,25,23,.05); --hover-bg-2:rgba(28,25,23,.12);
+  --mark-bg:#fef08a; --disabled-bg:#78716c;
+  --toast-bg:#1c1917; --toast-ink:#ffffff;
   --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --font-display:Georgia,"Iowan Old Style","Times New Roman",serif;
 }
@@ -145,11 +147,12 @@ mark{background:var(--mark-bg);color:inherit;border-radius:2px;padding:0 1px}
 
 /* ---------- preview ribbon ---------- */
 .preview-ribbon{
-  background:var(--charcoal);color:#f3efe4;text-align:center;
+  background:var(--charcoal);color:#ffffff;text-align:center;
   font-size:12.5px;font-weight:600;letter-spacing:.04em;
   padding:7px 12px;
 }
 .preview-ribbon span{opacity:.72;font-weight:500;letter-spacing:0}
+@media (max-width:380px){.preview-ribbon{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 
 /* ---------- header ---------- */
 .site-header{
@@ -189,7 +192,7 @@ mark{background:var(--mark-bg);color:inherit;border-radius:2px;padding:0 1px}
 
 /* ---------- offline ---------- */
 .offline-banner{
-  background:var(--charcoal);color:#f3efe4;font-size:13.5px;font-weight:550;
+  background:var(--charcoal);color:#ffffff;font-size:13.5px;font-weight:550;
   text-align:center;padding:9px 16px;
 }
 
@@ -206,7 +209,7 @@ mark{background:var(--mark-bg);color:inherit;border-radius:2px;padding:0 1px}
 }
 .open-badge .status-dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
 .open-badge.is-closed{color:var(--amber-ink);background:var(--amber-bg)}
-.open-badge.is-closed .status-dot{background:#c07f13}
+.open-badge.is-closed .status-dot{background:#9a5b00}
 .restaurant-meta-line{color:var(--ink-2);font-size:14px;margin-top:5px}
 
 /* delivery / pickup + when toggles: one segmented control language */
@@ -219,7 +222,7 @@ mark{background:var(--mark-bg);color:inherit;border-radius:2px;padding:0 1px}
   min-height:38px;display:inline-flex;align-items:center;gap:6px;
 }
 .toggle-btn .toggle-time{font-size:12.5px;font-weight:550;opacity:.75}
-.toggle-btn.is-active{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(35,33,29,.14)}
+.toggle-btn.is-active{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(28,25,23,.14)}
 .when-toggle{display:flex;width:100%}
 .when-toggle .toggle-btn{flex:1;min-width:0;justify-content:center;min-height:44px;padding:8px 6px;font-size:13.5px}
 
@@ -261,7 +264,7 @@ mark{background:var(--mark-bg);color:inherit;border-radius:2px;padding:0 1px}
   touch-action:pan-x pan-y;overscroll-behavior-x:contain;
 }
 .category-nav::-webkit-scrollbar{display:none}
-.category-nav.is-stuck{box-shadow:0 8px 18px -12px rgba(35,33,29,.35);border-bottom:1px solid var(--line)}
+.category-nav.is-stuck{box-shadow:0 8px 18px -12px rgba(28,25,23,.35);border-bottom:1px solid var(--line)}
 .category-link{
   flex:none;color:var(--ink-2);text-decoration:none;font-size:14px;font-weight:600;
   padding:8px 13px;border-radius:999px;white-space:nowrap;min-height:38px;
@@ -313,7 +316,7 @@ mark{background:var(--mark-bg);color:inherit;border-radius:2px;padding:0 1px}
 .add-button:disabled{border-color:var(--line-strong);color:var(--ink-3);box-shadow:none;background:var(--paper)}
 .row-stepper{
   display:inline-flex;align-items:center;gap:2px;background:var(--green);
-  border-radius:999px;color:#fff;box-shadow:0 2px 8px rgba(20,69,43,.3);
+  border-radius:999px;color:#fff;box-shadow:0 2px 8px rgba(20,83,45,.3);
 }
 .row-stepper button{
   width:38px;height:38px;border:0;background:transparent;color:#fff;
@@ -409,7 +412,7 @@ mark{background:var(--mark-bg);color:inherit;border-radius:2px;padding:0 1px}
 
 /* ---------- drawer + sheet popups ---------- */
 .drawer-backdrop,.modal-backdrop{
-  position:fixed;inset:0;z-index:80;background:rgba(28,26,22,.48);
+  position:fixed;inset:0;z-index:80;background:rgba(28,25,23,.48);
 }
 .drawer{
   position:fixed;top:0;right:0;bottom:0;z-index:90;
@@ -503,7 +506,7 @@ mark{background:var(--mark-bg);color:inherit;border-radius:2px;padding:0 1px}
 }
 .minimum-progress{margin-top:10px}
 .minimum-progress-track{height:6px;border-radius:999px;background:var(--skeleton);overflow:hidden}
-.minimum-progress-fill{height:100%;background:#c07f13;border-radius:999px;transition:width .3s ease}
+.minimum-progress-fill{height:100%;background:#166534;border-radius:999px;transition:width .3s ease}
 
 /* ---------- message system: one family ---------- */
 .field-error{
@@ -534,13 +537,13 @@ mark{background:var(--mark-bg);color:inherit;border-radius:2px;padding:0 1px}
   position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));
   z-index:95;background:var(--toast-bg);color:var(--toast-ink);border-radius:14px;
   padding:13px 16px;display:flex;align-items:center;gap:14px;
-  font-size:14px;font-weight:550;box-shadow:0 14px 34px rgba(28,26,22,.32);
+  font-size:14px;font-weight:550;box-shadow:0 14px 34px rgba(28,25,23,.32);
   animation:toast-in .25s ease;
 }
 @keyframes toast-in{from{transform:translateY(10px);opacity:0}}
 .added-toast span{flex:1;min-width:0}
 .added-toast button{
-  border:0;background:transparent;color:#9fd3ae;font-weight:700;font-size:14px;
+  border:0;background:transparent;color:#86efac;font-weight:700;font-size:14px;
   padding:8px 4px;min-height:40px;
 }
 @media (min-width:768px){.added-toast{left:auto;right:24px;width:380px}}
@@ -614,7 +617,7 @@ fieldset.panel legend + *{clear:both}
   position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;
   list-style:none;margin:0;padding:6px;background:var(--surface);
   border:1px solid var(--line-strong);border-radius:var(--r-card);
-  box-shadow:0 18px 40px rgba(35,33,29,.18);max-height:280px;overflow-y:auto;
+  box-shadow:0 18px 40px rgba(28,25,23,.18);max-height:280px;overflow-y:auto;
 }
 .address-suggestions li{
   padding:12px 12px;border-radius:8px;font-size:14.5px;cursor:pointer;min-height:46px;
@@ -681,7 +684,7 @@ fieldset.panel legend + *{clear:both}
   width:48px;height:48px;border:0;background:transparent;font-size:30px;line-height:1;
   color:var(--line-strong);display:grid;place-items:center;padding:0;
 }
-.star-btn.is-on{color:#c07f13}
+.star-btn.is-on{color:#d97706}
 #submitRatingButton{margin-top:16px}
 #ratingStatus{margin-left:12px;font-weight:600}
 
@@ -703,20 +706,21 @@ fieldset.panel legend + *{clear:both}
    Auto follows the phone via prefers-color-scheme (theme.js stamps
    data-theme="dark|light" before first paint; manual choice wins). */
 :root[data-theme="dark"]{
-  --paper:#171613; --surface:#22201b;
-  --ink:#f0ece1; --ink-2:#c6c0b1; --ink-3:#a39c8a;
-  --line:#35322a; --line-strong:#4c483c;
-  --green:#2b7a4b; --green-deep:#35925c; --green-text:#8fd0a8;
-  --green-tint:#22392a; --charcoal:#100f0d;
-  --amber-bg:#3a2f16; --amber-ink:#f0cd85; --amber-line:#5c4a20;
-  --red:#ff9d94; --red-bg:#3d211e;
-  --ok-ink:#8fd0a8; --ok-bg:#22392a;
-  --info-bg:#2a2d26; --info-ink:#d5d9cb;
-  --chip-bg:#2c2a24; --skeleton:#2c2a24;
-  --header-bg:rgba(23,22,19,.94); --sticky-bg:rgba(34,32,27,.96);
-  --hover-bg:rgba(240,236,225,.07); --hover-bg-2:rgba(240,236,225,.14);
-  --mark-bg:#6b5518; --disabled-bg:#4c554c;
-  --toast-bg:#f0ece1; --toast-ink:#23211d;
+  /* Dark derived from the same v1.15 charcoal/green/stone family. */
+  --paper:#1c1917; --surface:#292524;
+  --ink:#fafaf9; --ink-2:#d6d3d1; --ink-3:#a8a29e;
+  --line:#44403c; --line-strong:#57534e;
+  --green:#166534; --green-deep:#14532d; --green-text:#86efac;
+  --green-tint:#14532d; --charcoal:#0c0a09;
+  --amber-bg:#422006; --amber-ink:#f3e2bd; --amber-line:#9a5b00;
+  --red:#fecaca; --red-bg:#450a0a;
+  --ok-ink:#bbf7d0; --ok-bg:#14532d;
+  --info-bg:#292524; --info-ink:#e7e5e4;
+  --chip-bg:#292524; --skeleton:#44403c;
+  --header-bg:rgba(28,25,23,.94); --sticky-bg:rgba(41,37,36,.96);
+  --hover-bg:rgba(250,250,249,.07); --hover-bg-2:rgba(250,250,249,.14);
+  --mark-bg:#7c4a00; --disabled-bg:#57534e;
+  --toast-bg:#fafaf9; --toast-ink:#1c1917;
   --shadow-sheet:0 -12px 40px rgba(0,0,0,.55);
   --shadow-drawer:-16px 0 44px rgba(0,0,0,.6);
   --shadow-bar:0 10px 28px rgba(0,0,0,.55);
@@ -967,8 +971,8 @@ fieldset.panel legend + *{clear:both}
           <p class="address-attribution">Address suggestions &copy; OpenStreetMap contributors</p>
         </div>
         <div class="field-row">
-          <label class="field float-field"><input type="text" id="unitInput" maxlength="40" autocomplete="off" placeholder="Unit / buzzer (optional)" aria-label="Unit or buzzer, optional"><span class="float-label" aria-hidden="true">Unit / buzzer</span></label>
-          <label class="field float-field"><input type="text" id="postalInput" maxlength="7" autocomplete="postal-code" autocapitalize="characters" placeholder="Postal code &mdash; B3K 1A1" aria-label="Postal code"><span class="float-label" aria-hidden="true">Postal code</span><span class="field-error" id="postalError" role="alert" hidden></span></label>
+          <label class="field float-field"><input type="text" id="unitInput" maxlength="40" autocomplete="off" placeholder="Unit / buzzer" aria-label="Unit or buzzer, optional"><span class="float-label" aria-hidden="true">Unit / buzzer</span></label>
+          <label class="field float-field"><input type="text" id="postalInput" maxlength="7" autocomplete="postal-code" autocapitalize="characters" placeholder="Postal code" aria-label="Postal code"><span class="float-label" aria-hidden="true">Postal code</span><span class="field-error" id="postalError" role="alert" hidden></span></label>
         </div>
         <label class="field float-field"><input type="text" id="notesInput" maxlength="200" placeholder="Delivery notes (optional)" aria-label="Delivery notes, optional"><span class="float-label" aria-hidden="true">Delivery notes</span></label>
         <p class="field-note" id="areaNote">We check your postal code is in the delivery area before you pay.</p>
